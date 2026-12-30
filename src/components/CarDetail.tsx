@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   ArrowLeft, Phone, ChevronLeft, ChevronRight,
   Shield, Zap, Gauge, Cog, Car as CarIcon,
   Fuel, Palette, Hash, MapPin, Clock,
-  BadgeCheck, RefreshCw, Check, GitMerge, CircleDashed, FileText, DoorOpen, Users, LayoutList
+  BadgeCheck, RefreshCw, Check, GitMerge, CircleDashed, FileText, DoorOpen, Users
 } from 'lucide-react';
 import { sendLead } from '../utils/sendLead';
 import type { Car } from '../types';

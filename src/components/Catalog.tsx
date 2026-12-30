@@ -78,11 +78,13 @@ export function Catalog({ cars, loading, error, onBook, onDetail, initialModel, 
 
   const options = useMemo(() => {
     const models = [...new Set(cars.map(c => c.model))].sort();
-    const transmissions = [...new Map(cars.map(c => [translateTransmission(c.transmission), c.transmission]).filter(c => c[0])).entries()].map(([label, raw]) => ({ label, value: raw }));
-    const drives = [...new Map(cars.map(c => [translateDrive(c.drive), c.drive]).filter(c => c[0])).entries()].map(([label, raw]) => ({ label, value: raw }));
-    const bodyTypes = [...new Map(cars.map(c => [translateBody(c.bodyType), c.bodyType]).filter(c => c[0])).entries()].map(([label, raw]) => ({ label, value: raw }));
+    const toMapOptions = (entries: [string, string][]) =>
+      [...new Map(entries.filter(([label]) => Boolean(label))).entries()].map(([label, value]) => ({ label, value }));
+    const transmissions = toMapOptions(cars.map(c => [translateTransmission(c.transmission), c.transmission] as [string, string]));
+    const drives = toMapOptions(cars.map(c => [translateDrive(c.drive), c.drive] as [string, string]));
+    const bodyTypes = toMapOptions(cars.map(c => [translateBody(c.bodyType), c.bodyType] as [string, string]));
     const years = [...new Set(cars.map(c => c.year))].sort((a,b) => b-a).map(String);
-    const colors = [...new Map(cars.map(c => [translateColor(c.color), c.color]).filter(c => c[0])).entries()].map(([label, raw]) => ({ label, value: raw }));
+    const colors = toMapOptions(cars.map(c => [translateColor(c.color), c.color] as [string, string]));
     const engines = Object.entries(ENGINE_POWER_RANGES).map(([key, {label}]) => ({value: key, label}));
     return { models, transmissions, drives, bodyTypes, years, colors, engines };
   }, [cars]);
@@ -90,7 +92,7 @@ export function Catalog({ cars, loading, error, onBook, onDetail, initialModel, 
   const processedCars = useMemo(() => {
     const [minPrice, maxPrice] = [...priceRange].sort((a, b) => a - b);
 
-    let filtered = cars.filter(c => {
+    const filtered = cars.filter(c => {
       const price = Number(c.price);
       if (price < minPrice || price > maxPrice) return false;
       if (filters.model && c.model !== filters.model) return false;

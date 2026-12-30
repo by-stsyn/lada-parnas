@@ -1,9 +1,18 @@
 import { useState } from "react";
-import { LeadPayload } from "../types/car";
-import { getUtmParams } from "../utils/format";
+import type { LeadPayload } from "../utils/sendLead";
+
+function getUtmParams() {
+  const params = new URLSearchParams(window.location.search);
+  return {
+    source: params.get("utm_source") || localStorage.getItem("utm_source") || "",
+    utmMedium: params.get("utm_medium") || localStorage.getItem("utm_medium") || "",
+    utmCampaign: params.get("utm_campaign") || localStorage.getItem("utm_campaign") || "",
+    utmTerm: params.get("utm_term") || localStorage.getItem("utm_term") || "",
+  };
+}
 
 // Расширяем интерфейс, чтобы он понимал новые поля для тест-драйва
-interface ExtendedPayload extends Omit<LeadPayload, "source" | "utmMedium" | "utmCampaign" | "utmTerm"> {
+interface ExtendedPayload extends LeadPayload {
   date?: string; // Желаемая дата тест-драйва
   message?: string; // Комментарий
 }

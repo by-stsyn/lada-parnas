@@ -21,7 +21,6 @@ export function CreditCalculator() {
   const [loading, setLoading]       = useState(false);
   const [done, setDone]             = useState(false);
 
-  const RATE = 0.0001 / 30 * 365; // «LADA Выгодный» 0,01%/день → ~3.65% годовых; показываем 0,01%/день
   const SHOWCASE_RATE = 0.169;    // реальная ставка для расчёта
   const loanAmount   = carPrice - downPayment;
   const monthlyRate  = SHOWCASE_RATE / 12;

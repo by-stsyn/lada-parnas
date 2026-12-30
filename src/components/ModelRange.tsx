@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { 
   ChevronRight, ChevronLeft, Flame, Zap, Shield, Users, Gauge, Fuel,
-  Tag, Percent, Gift, RefreshCw, Banknote, FileCheck, Car, CalendarDays 
+  Percent, Gift, RefreshCw, Banknote, FileCheck
 } from 'lucide-react';
 
 interface Promo {

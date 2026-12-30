@@ -8,6 +8,27 @@ export default defineConfig({
     exclude: ['lucide-react'],
   },
   server: {
-    historyApiFallback: true,
+    host: '0.0.0.0',
+    port: 3000,
+    allowedHosts: true,
+    proxy: {
+      '/feed.php': {
+        target: 'https://export.maxposter.ru',
+        changeOrigin: true,
+        rewrite: () => '/dealer-export/1983-38233.xml',
+      },
+    },
+  },
+  preview: {
+    host: '0.0.0.0',
+    port: 3000,
+    allowedHosts: true,
+    proxy: {
+      '/feed.php': {
+        target: 'https://export.maxposter.ru',
+        changeOrigin: true,
+        rewrite: () => '/dealer-export/1983-38233.xml',
+      },
+    },
   },
 });

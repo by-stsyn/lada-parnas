@@ -62,7 +62,7 @@ export function BookingModal({ car, onClose }: Props) {
     await sendLead({
       name,
       phone,
-      car: car ? `${car.year} ${car.brand} ${car.model}` : undefined,
+      carTitle: car ? `${car.year} ${car.brand} ${car.model}` : undefined,
       form: 'booking_catalog',
     });
     setLoading(false);

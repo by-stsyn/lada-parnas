@@ -12,14 +12,20 @@ export interface Car {
   drive: string;
   bodyType: string;
   color: string;
-  colorHex: string;
+  colorHex?: string;
   mileage: number;
   vin: string;
   photos: string[];
-  dealer: string;
+  dealer?: string;
   tradeinDiscount: number;
   creditDiscount: number;
-  insuranceDiscount: number;
+  insuranceDiscount?: number;
   description: string;
-  complectation: string;
+  complectation?: string;
+  equipment?: string;
+  ownersCount?: number;
+  condition?: string;
+  doorsCount?: number;
+  wheel?: string;
+  pts?: string;
 }
