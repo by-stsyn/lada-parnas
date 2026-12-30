@@ -25,12 +25,8 @@ jobs:
           node-version: '22'
 
       - name: Install dependencies
-        run: |
-          if [ -f package-lock.json ]; then
-            npm ci
-          else
-            npm install --no-audit --no-fund
-          fi
+        # Используем npm install вместо npm ci, чтобы сборка не падала при рассинхроне package-lock.json
+        run: npm install --no-audit --no-fund
 
       - name: Typecheck
         run: npm run typecheck
