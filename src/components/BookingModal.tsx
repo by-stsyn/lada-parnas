@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { X, Check } from 'lucide-react';
 import type { Car } from '../types';
 import { sendLead } from '../utils/sendLead';
+import { formatRuPhone, isPhoneComplete } from '../utils/phone';
 
 interface Props {
   car: Car | null;
@@ -15,9 +16,10 @@ function fmt(n: number) {
 export function BookingModal({ car, onClose }: Props) {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
-  const[consent, setConsent] = useState(false);
+  const [consent, setConsent] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (car) {
@@ -25,6 +27,7 @@ export function BookingModal({ car, onClose }: Props) {
       setPhone('');
       setConsent(false);
       setSubmitted(false);
+      setError(null);
     }
   }, [car]);
 
@@ -37,37 +40,30 @@ export function BookingModal({ car, onClose }: Props) {
   }, [car, onClose]);
 
   if (!car) return null;
-
-  // Функция для удобной маски телефона
-  const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const input = e.target.value.replace(/\D/g, '');
-    if (!input) {
-      setPhone('');
-      return;
-    }
-    const number = input.startsWith('7') || input.startsWith('8') ? input.slice(1) : input;
-    let formatted = '+7';
-    if (number.length > 0) formatted += ` (${number.substring(0, 3)}`;
-    if (number.length >= 4) formatted += `) ${number.substring(3, 6)}`;
-    if (number.length >= 7) formatted += `-${number.substring(6, 8)}`;
-    if (number.length >= 9) formatted += `-${number.substring(8, 10)}`;
-    setPhone(formatted);
-  };
+  const carTitle = `${car.year} ${car.brand} ${car.model}`;
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (phone.length < 18) return; // Защита от отправки неполного номера
+    if (!isPhoneComplete(phone)) return;
 
     setLoading(true);
-    await sendLead({
+    setError(null);
+    const result = await sendLead({
       name,
       phone,
-      carTitle: car ? `${car.year} ${car.brand} ${car.model}` : undefined,
-      form: 'booking_catalog',
+      carTitle,
+      form: 'Бронирование (из каталога)',
+      formKey: 'booking_catalog',
     });
     setLoading(false);
+
+    if (!result.ok) {
+      setError(result.error || 'Не удалось отправить заявку. Попробуйте ещё раз.');
+      return;
+    }
+
     setSubmitted(true);
-    setTimeout(onClose, 2000); // Закрываем через 2 секунды
+    setTimeout(onClose, 2000);
   }
 
   return (
@@ -77,7 +73,6 @@ export function BookingModal({ car, onClose }: Props) {
         className="relative bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
         <div className="bg-onyx px-6 py-5 flex items-start justify-between">
           <div>
             <h2 className="text-white font-black text-xl tracking-tight">Забронировать</h2>
@@ -86,15 +81,13 @@ export function BookingModal({ car, onClose }: Props) {
             </p>
             <p className="text-lada font-bold text-sm mt-1">{fmt(car.price)} ₽</p>
           </div>
-          <button onClick={onClose} className="text-gray-500 hover:text-white transition-colors mt-0.5">
+          <button onClick={onClose} className="text-gray-500 hover:text-white transition-colors mt-0.5" aria-label="Закрыть">
             <X size={22} />
           </button>
         </div>
 
-        {/* Orange accent line */}
         <div className="h-1 bg-lada" />
 
-        {/* Body */}
         <div className="px-6 py-5">
           {submitted ? (
             <div className="py-8 text-center flex flex-col items-center justify-center">
@@ -129,7 +122,7 @@ export function BookingModal({ car, onClose }: Props) {
                 <input
                   type="tel"
                   value={phone}
-                  onChange={handlePhoneChange}
+                  onChange={(e) => setPhone(formatRuPhone(e.target.value))}
                   required
                   placeholder="+7 (___) ___-__-__"
                   className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm text-onyx focus:outline-none focus:ring-2 focus:ring-lada"
@@ -143,14 +136,20 @@ export function BookingModal({ car, onClose }: Props) {
                   onChange={(e) => setConsent(e.target.checked)}
                   className="accent-lada w-4 h-4 mt-0.5 flex-shrink-0 cursor-pointer"
                 />
-<span className="text-xs text-gray-500 leading-relaxed">
-  Я даю согласие на <a href="/docs/privacy-policy.pdf" target="_blank" rel="noopener noreferrer" className="text-lada hover:underline">обработку персональных данных</a>
-</span>
+                <span className="text-xs text-gray-500 leading-relaxed">
+                  Я даю согласие на <a href="/docs/privacy-policy.pdf" target="_blank" rel="noopener noreferrer" className="text-lada hover:underline">обработку персональных данных</a>
+                </span>
               </label>
+
+              {error && (
+                <p className="text-xs text-red-600 bg-red-50 border border-red-100 rounded-xl px-3 py-2">
+                  {error}
+                </p>
+              )}
 
               <button
                 type="submit"
-                disabled={!consent || loading || phone.length < 18}
+                disabled={!consent || loading || !isPhoneComplete(phone)}
                 className="w-full bg-lada text-white py-3.5 rounded-full font-bold text-sm hover:bg-orange-600 active:scale-95 transition-all disabled:opacity-40 disabled:cursor-not-allowed uppercase tracking-wide shadow-sm"
               >
                 {loading ? 'Отправка...' : 'Отправить заявку'}

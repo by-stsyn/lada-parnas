@@ -66,10 +66,11 @@ export function Catalog({ cars, loading, error, onBook, onDetail, initialModel, 
   
   useEffect(() => {
     if (initialModel) {
-      handleFilterChange('model', initialModel);
+      setFilters(prev => ({ ...prev, model: initialModel }));
+      setVisible(PAGE_SIZE);
       onModelFilterApplied?.();
     }
-  }, [initialModel]);
+  }, [initialModel, onModelFilterApplied]);
 
   const handleFilterChange = (key: keyof typeof initialFilters, value: string) => {
     setFilters(prev => ({ ...prev, [key]: value }));

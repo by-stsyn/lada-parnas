@@ -17,7 +17,7 @@ const BANNERS =[
   {
     id: 3,
     imageDesktop: '/promo_banner3.png',
-    imageMobile: '/promo_banner3_mob.png', 
+    imageMobile: '/promo_banner3.png',
     model: 'Niva Legend',
   }
 ];
@@ -108,22 +108,25 @@ export function PromoSlider({ onSelectModel }: PromoSliderProps) {
 
         <button
           onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleUserInteraction(prev); }}
+          aria-label="Предыдущий баннер"
           className="absolute left-1.5 md:left-5 top-1/2 -translate-y-1/2 z-20 w-8 h-8 md:w-12 md:h-12 flex items-center justify-center bg-white/20 hover:bg-white/90 text-white hover:text-onyx rounded-full opacity-100 md:opacity-0 group-hover:opacity-100 transition-all backdrop-blur-sm shadow-sm"
         >
           <ChevronLeft className="w-5 h-5 md:w-7 md:h-7" />
         </button>
         <button
           onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleUserInteraction(next); }}
+          aria-label="Следующий баннер"
           className="absolute right-1.5 md:right-5 top-1/2 -translate-y-1/2 z-20 w-8 h-8 md:w-12 md:h-12 flex items-center justify-center bg-white/20 hover:bg-white/90 text-white hover:text-onyx rounded-full opacity-100 md:opacity-0 group-hover:opacity-100 transition-all backdrop-blur-sm shadow-sm"
         >
           <ChevronRight className="w-5 h-5 md:w-7 md:h-7" />
         </button>
 
         <div className="absolute bottom-2 md:bottom-4 left-1/2 -translate-x-1/2 z-20 flex gap-1.5 md:gap-2">
-          {BANNERS.map((_, index) => (
+          {BANNERS.map((banner, index) => (
             <button
-              key={index}
+              key={banner.id}
               onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleUserInteraction(() => setCurrent(index)); }}
+              aria-label={`Показать баннер ${index + 1}: LADA ${banner.model}`}
               className={`transition-all duration-300 rounded-full shadow-sm ${
                 index === current ? 'w-6 h-1.5 md:w-8 md:h-2 bg-lada' : 'w-1.5 h-1.5 md:w-2 md:h-2 bg-white/50 hover:bg-white'
               }`}

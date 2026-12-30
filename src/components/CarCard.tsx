@@ -1,89 +1,16 @@
 import { useState } from 'react';
 import { ChevronRight, Gauge, Zap, Cog, GitMerge, Palette, Car as CarIcon } from 'lucide-react';
 import { PhotoSlider } from './PhotoSlider';
+import {
+  translateTransmission,
+  translateDrive,
+  translateBody,
+  translateColor,
+  formatEngineVolume,
+} from '../utils/translations';
 import type { Car } from '../types';
 
-const TRANSLATIONS: Record<string, string> = {
-  // Тип двигателя
-  "diesel": "Дизель",
-  "petrol": "Бензин",
-  "petrol_and_gas": "Бензин / Газ",
-  "electric": "Электро",
-  "hybrid": "Гибрид",
-
-  // Трансмиссия
-  "manual": "Механика",
-  "automatic": "Автомат",
-  "robotized": "Робот",
-  "variator": "Вариатор",
-  "robot": "Робот",
-  "cvt": "Вариатор",
-
-  // Тип кузова
-  "minivan": "Минивэн",
-  "van": "Фургон",
-  "suv": "Кроссовер",
-  "sedan": "Седан",
-  "hatchback": "Хэтчбек",
-  "universal": "Универсал",
-  "wagon": "Универсал",
-  "liftback": "Лифтбек",
-  "compactvan": "Компактвэн",
-  "cargo_van": "Грузовой фургон",
-  "cabriolet": "Кабриолет",
-  "coupe": "Купе",
-  "long": "Представительский седан",
-  "pickup": "Пикап",
-  "roadster": "Родстер",
-  "fullmetal_van": "Цельнометаллический фургон",
-  "tent_truck": "Тентованный кузов",
-  "isothermal": "Изотермический",
-  "refrigerator": "Рефрижератор",
-  "ambulance": "Скорая помощь",
-  "minibus": "Минивэн",
-  "flatbed_truck": "Открытая платформа",
-  "chassis": "Шасси",
-  "cistern": "Цистерна",
-  "tipper": "Самосвал",
-  "evacuator": "Эвакуатор",
-  "fastback": "Фастбэк",
-  "microvan": "Микровэн",
-  "phaeton": "Фаэтон",
-  "speedster": "Спидстер",
-  "targa": "Тарга",
-  "refueller": "Заправщик",
-  "flatbed_with_crane": "Платформа с краном",
-  "camper": "Автодом",
-  "trade_van": "Панельный фургон",
-
-  // Привод
-  "front": "Передний",
-  "rear": "Задний",
-  "full_4wd": "Полный",
-  "full": "Полный",
-  "optional_4wd": "Подключаемый полный",
-
-  // Цвет
-  "grey": "Серый",
-  "silver": "Серебристый",
-  "green": "Зеленый",
-  "white": "Белый",
-  "azure": "Синий",
-  "blue": "Голубой",
-  "beige": "Бежевый",
-  "black": "Черный",
-  "brown": "Коричневый",
-  "purple": "Пурпурный",
-  "orange": "Оранжевый",
-  "red": "Красный",
-  "gold": "Золотой",
-  "violet": "Фиолетовый",
-  "yellow": "Желтый",
-  "pink": "Розовый",
-};
-
 function fmt(n: number | undefined | null) {
-  // ЗАЩИТА: Если цена не число, возвращаем прочерк, чтобы не было ошибки
   if (typeof n !== 'number' || isNaN(n)) return '---';
   return n.toLocaleString('ru-RU');
 }
@@ -95,42 +22,32 @@ interface Props {
 }
 
 export function CarCard({ car, onBook, onDetail }: Props) {
-  // --- БЛОК БЕЗОПАСНОСТИ ДАННЫХ ---
   const price = Number(car.price) || 0;
   const creditDiscount = Number(car.creditDiscount) || 0;
   const tradeinDiscount = Number(car.tradeinDiscount) || 0;
-  const engineVolume = Number(car.engineVolume) || 0;
   const enginePower = Number(car.enginePower) || 0;
   const year = Number(car.year) || 0;
-  
-  // Гарантируем, что photos - это всегда массив
-  const photos = Array.isArray(car.photos) && car.photos.length > 0 ? car.photos : ['/placeholder.jpg'];
 
-  const t = (val: string | null | undefined) => {
-    if (!val) return '';
-    const key = String(val).toLowerCase().trim();
-    return TRANSLATIONS[key] || String(val);
-  };
+  const photos =
+    Array.isArray(car.photos) && car.photos.length > 0 ? car.photos : ['/fallback-iskra.png'];
 
-  const gearboxLabel = t(car.transmission);
-  const driveLabel = t(car.drive);
-  const colorLabel = t(car.color);
-  
-  const bodyTypeRaw = (car as any).bodyType || (car as any).body_type || (car as any).body;
-  const bodyLabel = t(bodyTypeRaw);
-  // --- КОНЕЦ БЛОКА БЕЗОПАСНОСТИ ---
+  const gearboxLabel = translateTransmission(car.transmission);
+  const driveLabel = translateDrive(car.drive);
+  const colorLabel = translateColor(car.color);
+  const bodyLabel = translateBody(car.bodyType);
+  const engineVolumeLabel = formatEngineVolume(car.engineVolume);
 
   const [creditOn, setCreditOn] = useState(false);
-  const[tradeinOn, setTradeinOn] = useState(false);
+  const [tradeinOn, setTradeinOn] = useState(false);
 
   const appliedDiscount = (creditOn ? creditDiscount : 0) + (tradeinOn ? tradeinDiscount : 0);
   const finalPrice = price - appliedDiscount;
   const hasAnyDiscount = creditDiscount > 0 || tradeinDiscount > 0;
 
-  const specs =[
+  const specs = [
     bodyLabel ? { icon: CarIcon, label: 'Кузов', value: bodyLabel } : null,
-    engineVolume > 0 ? { icon: Gauge, label: 'Объём', value: `${engineVolume.toFixed(1)} л` } : null,
-    enginePower > 0  ? { icon: Zap, label: 'Мощность', value: `${enginePower} л.с.` } : null,
+    engineVolumeLabel ? { icon: Gauge, label: 'Объём', value: engineVolumeLabel } : null,
+    enginePower > 0 ? { icon: Zap, label: 'Мощность', value: `${enginePower} л.с.` } : null,
     gearboxLabel ? { icon: Cog, label: 'КПП', value: gearboxLabel } : null,
     driveLabel ? { icon: GitMerge, label: 'Привод', value: driveLabel } : null,
   ].filter(Boolean) as { icon: React.ElementType; label: string; value: string }[];
@@ -178,7 +95,11 @@ export function CarCard({ car, onBook, onDetail }: Props) {
         {colorLabel && (
           <div className="flex items-center gap-1.5 mb-3 px-0.5">
             <Palette size={12} className="text-gray-400 flex-shrink-0" />
-            {car.colorHex ? (<span className="w-3 h-3 rounded-full border border-gray-200 flex-shrink-0" style={{ backgroundColor: car.colorHex }} />) : (<span className="w-3 h-3 rounded-full border border-gray-200 flex-shrink-0 bg-gray-300" />)}
+            {car.colorHex ? (
+              <span className="w-3 h-3 rounded-full border border-gray-200 flex-shrink-0" style={{ backgroundColor: car.colorHex }} />
+            ) : (
+              <span className="w-3 h-3 rounded-full border border-gray-200 flex-shrink-0 bg-gray-300" />
+            )}
             <span className="text-[11px] text-gray-500 font-medium">{colorLabel}</span>
           </div>
         )}

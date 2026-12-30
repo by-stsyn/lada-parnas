@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { X, Check } from 'lucide-react';
 import { sendLead } from '../utils/sendLead';
+import { formatRuPhone, isPhoneComplete } from '../utils/phone';
 
 interface Props {
   open: boolean;
@@ -11,8 +12,9 @@ export function CallbackModal({ open, onClose }: Props) {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [consent, setConsent] = useState(false);
-  const[loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (open) {
@@ -20,6 +22,7 @@ export function CallbackModal({ open, onClose }: Props) {
       setPhone('');
       setConsent(false);
       setDone(false);
+      setError(null);
     }
   }, [open]);
 
@@ -33,32 +36,27 @@ export function CallbackModal({ open, onClose }: Props) {
 
   if (!open) return null;
 
-  // Функция для удобной маски телефона
-  const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const input = e.target.value.replace(/\D/g, '');
-    if (!input) {
-      setPhone('');
-      return;
-    }
-    const number = input.startsWith('7') || input.startsWith('8') ? input.slice(1) : input;
-    let formatted = '+7';
-    if (number.length > 0) formatted += ` (${number.substring(0, 3)}`;
-    if (number.length >= 4) formatted += `) ${number.substring(3, 6)}`;
-    if (number.length >= 7) formatted += `-${number.substring(6, 8)}`;
-    if (number.length >= 9) formatted += `-${number.substring(8, 10)}`;
-    setPhone(formatted);
-  };
-
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (phone.length < 18) return; // Защита от отправки неполного номера
+    if (!isPhoneComplete(phone)) return;
 
     setLoading(true);
-    // Отправляем лид (внутри функции sendLead уже настроена интеграция с Calltouch)
-    await sendLead({ name, phone, form: 'callback' });
+    setError(null);
+    const result = await sendLead({
+      name,
+      phone,
+      form: 'Заказ обратного звонка',
+      formKey: 'callback',
+    });
     setLoading(false);
+
+    if (!result.ok) {
+      setError(result.error || 'Не удалось отправить заявку. Попробуйте ещё раз.');
+      return;
+    }
+
     setDone(true);
-    setTimeout(onClose, 2000); // Закрываем через 2 секунды
+    setTimeout(onClose, 2000);
   }
 
   return (
@@ -73,7 +71,7 @@ export function CallbackModal({ open, onClose }: Props) {
             <h2 className="text-white font-black text-xl tracking-tight">Оставить заявку</h2>
             <p className="text-gray-400 text-sm mt-0.5">Менеджер перезвонит в течение 15 минут</p>
           </div>
-          <button onClick={onClose} className="text-gray-500 hover:text-white transition-colors mt-0.5">
+          <button onClick={onClose} className="text-gray-500 hover:text-white transition-colors mt-0.5" aria-label="Закрыть">
             <X size={22} />
           </button>
         </div>
@@ -108,7 +106,7 @@ export function CallbackModal({ open, onClose }: Props) {
                 <input
                   type="tel"
                   value={phone}
-                  onChange={handlePhoneChange}
+                  onChange={(e) => setPhone(formatRuPhone(e.target.value))}
                   required
                   placeholder="+7 (___) ___-__-__"
                   className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm text-onyx focus:outline-none focus:ring-2 focus:ring-lada"
@@ -121,13 +119,20 @@ export function CallbackModal({ open, onClose }: Props) {
                   onChange={(e) => setConsent(e.target.checked)}
                   className="accent-lada w-4 h-4 mt-0.5 flex-shrink-0 cursor-pointer"
                 />
-<span className="text-xs text-gray-500 leading-relaxed">
-  Я даю согласие на <a href="/docs/privacy-policy.pdf" target="_blank" rel="noopener noreferrer" className="text-lada hover:underline">обработку персональных данных</a>
-</span>
+                <span className="text-xs text-gray-500 leading-relaxed">
+                  Я даю согласие на <a href="/docs/privacy-policy.pdf" target="_blank" rel="noopener noreferrer" className="text-lada hover:underline">обработку персональных данных</a>
+                </span>
               </label>
+
+              {error && (
+                <p className="text-xs text-red-600 bg-red-50 border border-red-100 rounded-xl px-3 py-2">
+                  {error}
+                </p>
+              )}
+
               <button
                 type="submit"
-                disabled={!consent || loading || phone.length < 18}
+                disabled={!consent || loading || !isPhoneComplete(phone)}
                 className="w-full bg-lada text-white py-3.5 rounded-full font-bold text-sm hover:bg-orange-600 active:scale-95 transition-all disabled:opacity-40 disabled:cursor-not-allowed uppercase tracking-wide shadow-sm"
               >
                 {loading ? 'Отправка...' : 'Отправить заявку'}

@@ -1,7 +1,10 @@
 import { useState } from 'react';
 import { Phone, MapPin, Clock, Menu, X } from 'lucide-react';
+import { DEALER_PHONE_DISPLAY, DEALER_PHONE_HREF } from '../utils/phone';
+import { trackPhoneClick } from '../utils/sendLead';
 
 interface Props {
+  isDetailPage?: boolean;
   onCallbackRequest?: () => void;
   onServiceRequest?: () => void;
 }
@@ -14,8 +17,8 @@ const NAV_LINKS = [
   { href: '#contacts', label: 'Контакты' },
 ];
 
-export function Header({ onCallbackRequest, onServiceRequest }: Props) {
-  const isDetailPage = window.location.pathname.includes('/car/');
+export function Header({ isDetailPage: isDetailPageProp, onCallbackRequest, onServiceRequest }: Props) {
+  const isDetailPage = isDetailPageProp ?? window.location.pathname.includes('/car/');
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const handleMobileLinkClick = (href: string) => {
@@ -42,8 +45,8 @@ export function Header({ onCallbackRequest, onServiceRequest }: Props) {
               <div className="flex flex-col justify-center flex-shrink-0 min-w-0">
                 {/* 👇 Уменьшили шрифт на мобилках до text-xs (12px), а на sm-экранах вернули text-sm */}
                 <a href="/" className="hover:text-lada transition-colors">
-                  <h1 className="text-xs sm:text-sm md:text-[12px] lg:text-[13px] font-black text-onyx hover:text-lada uppercase tracking-tight leading-tight whitespace-nowrap truncate transition-colors">LADA Прагматика</h1>
-                  <h1 className="text-xs sm:text-sm md:text-[12px] lg:text-[13px] font-black text-onyx hover:text-lada uppercase tracking-tight leading-tight whitespace-nowrap truncate transition-colors">Парнас</h1>
+                  <span className="block text-xs sm:text-sm md:text-[12px] lg:text-[13px] font-black text-onyx hover:text-lada uppercase tracking-tight leading-tight whitespace-nowrap truncate transition-colors">LADA Прагматика</span>
+                  <span className="block text-xs sm:text-sm md:text-[12px] lg:text-[13px] font-black text-onyx hover:text-lada uppercase tracking-tight leading-tight whitespace-nowrap truncate transition-colors">Парнас</span>
                 </a>
                 <p className="hidden md:block text-[11px] text-gray-500 font-medium leading-none whitespace-nowrap">Официальный дилер • <a href="https://parnas.lada.ru" target="_blank" rel="noopener noreferrer" className="hover:text-lada transition-colors">parnas.lada.ru</a></p>
               </div>
@@ -54,11 +57,11 @@ export function Header({ onCallbackRequest, onServiceRequest }: Props) {
             <div className="flex items-start gap-2.5"><Clock size={18} className="text-gray-400 mt-0.5 flex-shrink-0" /><div className="flex flex-col whitespace-nowrap"><span className="text-sm font-bold text-onyx leading-none mb-1">Ежедневно</span><span className="text-[11px] font-medium text-gray-500 leading-none">с 09:00 до 21:00</span></div></div>
           </div>
           <div className="ml-auto flex items-center gap-3 lg:gap-5 flex-shrink-0">
-            <a href="tel:+78124496848" className="hidden sm:flex text-xl lg:text-2xl font-black text-onyx hover:text-lada transition-colors leading-none tracking-tight whitespace-nowrap">+7 (812) 449-68-48</a>
+            <a href={DEALER_PHONE_HREF} onClick={trackPhoneClick} className="hidden sm:flex text-xl lg:text-2xl font-black text-onyx hover:text-lada transition-colors leading-none tracking-tight whitespace-nowrap">{DEALER_PHONE_DISPLAY}</a>
             <button onClick={onCallbackRequest} className="hidden sm:flex items-center gap-2 px-5 py-3 bg-lada text-white rounded-lg hover:bg-orange-600 active:scale-95 transition-all shadow-sm group"><Phone size={15} className="group-hover:animate-pulse" /><span className="text-[11px] font-bold uppercase tracking-widest leading-none mt-0.5 whitespace-nowrap">Заказать звонок</span></button>
-            <a href="tel:+78124496848" aria-label="Позвонить" className="sm:hidden flex items-center justify-center w-11 h-11 rounded-full bg-lada text-white hover:bg-orange-600 transition-colors"><Phone size={20} /></a>
+            <a href={DEALER_PHONE_HREF} onClick={trackPhoneClick} aria-label="Позвонить" className="sm:hidden flex items-center justify-center w-11 h-11 rounded-full bg-lada text-white hover:bg-orange-600 transition-colors"><Phone size={20} /></a>
             {!isDetailPage && (
-              <button onClick={() => setIsMenuOpen(!isMenuOpen)} className="md:hidden flex items-center justify-center w-11 h-11 rounded-full border border-gray-200 text-onyx">
+              <button onClick={() => setIsMenuOpen(!isMenuOpen)} aria-label={isMenuOpen ? 'Закрыть меню' : 'Открыть меню'} className="md:hidden flex items-center justify-center w-11 h-11 rounded-full border border-gray-200 text-onyx">
                 {isMenuOpen ? <X size={20} /> : <Menu size={20} />}
               </button>
             )}

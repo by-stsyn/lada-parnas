@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { BadgeCheck, Zap, ShieldCheck, Check } from 'lucide-react';
 import { sendLead } from '../utils/sendLead';
+import { formatRuPhone, isPhoneComplete } from '../utils/phone';
 
-const PERKS =[
+const PERKS = [
   {
     icon: BadgeCheck,
     title: 'Выгодная оценка',
@@ -30,48 +31,39 @@ export function TradeIn() {
   const [consent, setConsent] = useState(false);
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
-
-  // Функция для удобной маски телефона
-  const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const input = e.target.value.replace(/\D/g, '');
-    if (!input) {
-      setPhone('');
-      return;
-    }
-    const number = input.startsWith('7') || input.startsWith('8') ? input.slice(1) : input;
-    let formatted = '+7';
-    if (number.length > 0) formatted += ` (${number.substring(0, 3)}`;
-    if (number.length >= 4) formatted += `) ${number.substring(3, 6)}`;
-    if (number.length >= 7) formatted += `-${number.substring(6, 8)}`;
-    if (number.length >= 9) formatted += `-${number.substring(8, 10)}`;
-    setPhone(formatted);
-  };
+  const [error, setError] = useState<string | null>(null);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (phone.length < 18) return; // Блокировка отправки неполного номера
+    if (!isPhoneComplete(phone)) return;
 
     setLoading(true);
+    setError(null);
 
-    // 1. Собираем все данные об автомобиле в единый красивый блок
-    const carDetails = `
-🚗 Данные по автомобилю для оценки:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Марка: ${brand}
-Модель: ${model}
-Год выпуска: ${year}
-Пробег: ${mileage} км
-    `.trim();
+    const carDetails = [
+      'Данные по автомобилю для оценки:',
+      '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━',
+      `Марка: ${brand}`,
+      `Модель: ${model}`,
+      `Год выпуска: ${year}`,
+      `Пробег: ${mileage} км`,
+    ].join('\n');
 
-    // 2. Отправляем все данные в нашу универсальную функцию
-    await sendLead({
-      name: name,
-      phone: phone,
-      form: 'Оценка по Трейд-ин', // Название формы для письма
-      message: carDetails,        // Все детали авто в одном поле
+    const result = await sendLead({
+      name,
+      phone,
+      form: 'Оценка по Трейд-ин',
+      formKey: 'tradein',
+      message: carDetails,
     });
 
     setLoading(false);
+
+    if (!result.ok) {
+      setError(result.error || 'Не удалось отправить заявку. Попробуйте ещё раз.');
+      return;
+    }
+
     setDone(true);
   }
 
@@ -160,7 +152,7 @@ export function TradeIn() {
                     <input
                       type="tel"
                       value={phone}
-                      onChange={handlePhoneChange}
+                      onChange={(e) => setPhone(formatRuPhone(e.target.value))}
                       required
                       placeholder="+7 (___) ___-__-__"
                       className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm text-onyx focus:outline-none focus:ring-2 focus:ring-lada"
@@ -233,9 +225,15 @@ export function TradeIn() {
 </span>
                 </label>
 
+                {error && (
+                  <p className="text-xs text-red-600 bg-red-50 border border-red-100 rounded-xl px-3 py-2">
+                    {error}
+                  </p>
+                )}
+
                 <button
                   type="submit"
-                  disabled={!consent || loading || phone.length < 18}
+                  disabled={!consent || loading || !isPhoneComplete(phone)}
                   className="w-full bg-onyx text-white py-3.5 rounded-full font-bold text-sm hover:bg-black active:scale-95 transition-all disabled:opacity-40 disabled:cursor-not-allowed uppercase tracking-wide mt-1 shadow-sm"
                 >
                   {loading ? 'Отправка...' : 'Оценить автомобиль'}

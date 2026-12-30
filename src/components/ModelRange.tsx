@@ -29,13 +29,13 @@ interface Model {
 }
 
 const MODELS: Model[] = [
-  { name: 'Aura', filterKey: 'Aura', tagline: 'Бизнес-седан нового поколения', price: 'от 1 399 900 ₽', monthlyFrom: 'от 15 000 ₽/мес*', desc: 'Флагманский седан LADA с просторным салоном, богатым оснащением и представительским характером.', img: '/аура.png', specs: [ { icon: Gauge, label: 'Двигатель', value: '1.8 л / 122 л.с.' }, { icon: Zap, label: 'Разгон 0–100', value: '11.5 с' }, { icon: Fuel, label: 'Расход', value: '7.5 л/100 км' } ], promos: [ { text: 'Выгода до 550 000 ₽', icon: Banknote }, { text: 'Скидка за кредит до 350 000 ₽', icon: FileCheck }, { text: 'Выгода до 100 000 ₽ в трейд-ин', icon: RefreshCw }, { text: 'Скидка по гос. программе 20%', icon: Percent } ] },
-  { name: 'Granta', filterKey: 'Granta', badge: 'ХИТ ПРОДАЖ', tagline: 'Надёжность и доступность', price: 'от 625 000 ₽', monthlyFrom: 'от 4 500 ₽/мес*', desc: 'Самый популярный седан России. Экономичный двигатель, просторный салон, богатая комплектация в каждой версии.', img: '/гранта.png', specs: [ { icon: Gauge, label: 'Двигатель', value: '1.6 л / 90–106 л.с.' }, { icon: Zap, label: 'Разгон 0–100', value: '11.5–13 с' }, { icon: Fuel, label: 'Расход', value: '6.4 л/100 км' } ], promos: [ { text: 'Выгода 70 000 ₽ в трейд-ин', icon: RefreshCw }, { text: 'До 20% выгода по гос.программе', icon: Percent }, { text: 'КАСКО в подарок', icon: Gift }, { text: 'Продажа за 1 день', icon: Zap } ] },
-  { name: 'Vesta', filterKey: 'Vesta', tagline: 'Стиль и комфорт', price: 'от 1 130 000 ₽', monthlyFrom: 'от 9 000 ₽/мес*', desc: 'Современный дизайн, продвинутая мультимедийная система и высокий уровень оснащения по доступной цене.', img: '/веста.png', specs: [ { icon: Gauge, label: 'Двигатель', value: '1.6–1.8 л / 106–122 л.с.' }, { icon: Zap, label: 'Разгон 0–100', value: '10.2–11.8 с' }, { icon: Fuel, label: 'Расход', value: '7.1 л/100 км' } ], promos: [ { text: 'Выгода 100 000 ₽ в трейд-ин', icon: RefreshCw }, { text: 'До 20% выгода по гос.программе', icon: Percent }, { text: 'Тариф "LADA Выгодный" от 0,01%', icon: FileCheck } ] },
-  { name: 'Iskra', filterKey: 'Iskra', tagline: 'Городской хэтчбек', price: 'от 1 030 000 ₽', monthlyFrom: 'от 8 000 ₽/мес*', desc: 'Компактный и манёвренный городской автомобиль с современным дизайном и экономичным мотором.', img: '/искра.png', specs: [ { icon: Gauge, label: 'Двигатель', value: '1.6 л / 113 л.с.' }, { icon: Zap, label: 'Разгон 0–100', value: '10.5 с' }, { icon: Fuel, label: 'Расход', value: '6.9 л/100 км' } ], promos: [ { text: 'До 20% выгода по гос.программе', icon: Percent }, { text: 'Выгода до 80 000 ₽ в трейд-ин', icon: RefreshCw }, { text: 'Первый взнос от 0 ₽', icon: Banknote }, { text: 'Продажа за 1 день', icon: Zap } ] },
-  { name: 'Largus', filterKey: 'Largus', tagline: 'Пространство и практичность', price: 'от 1 137 000 ₽', monthlyFrom: 'от 8 000 ₽/мес*', desc: 'Семиместный универсал для большой семьи и активного образа жизни. Максимальный объём багажного отделения.', img: '/ларгус.png', specs: [ { icon: Gauge, label: 'Двигатель', value: '1.6 л / 106 л.с.' }, { icon: Users, label: 'Мест', value: '5 или 7' }, { icon: Fuel, label: 'Расход', value: '7.9 л/100 км' } ], promos: [ { text: 'До 20% выгода по гос.программе', icon: Percent }, { text: 'Выгода до 100 000 ₽ в трейд-ин', icon: RefreshCw }, { text: 'Выгода в лизинг до 570 000 ₽', icon: FileCheck } ] },
-  { name: 'Niva Legend', filterKey: 'Niva Legend', tagline: 'Легенда бездорожья', price: 'от 739 200 ₽', monthlyFrom: 'от 7 500 ₽/мес*', desc: 'Культовый внедорожник с постоянным полным приводом и понижающей передачей. Покоряет любое бездорожье уже 45 лет.', img: '/легенда.png', specs: [ { icon: Gauge, label: 'Двигатель', value: '1.7 л / 83 л.с.' }, { icon: Shield, label: 'Привод', value: 'Постоянный 4WD' }, { icon: Fuel, label: 'Расход', value: '10.1 л/100 км' } ], promos: [ { text: 'Доп. оборудование в ПОДАРОК', icon: Gift }, { text: 'До 20% выгода по гос.программе', icon: Percent }, { text: 'Продажа за 1 день', icon: Zap } ] },
-  { name: 'Niva Travel', filterKey: 'Niva Travel', tagline: 'Современный внедорожник', price: 'от 950 000 ₽', monthlyFrom: 'от 8 500 ₽/мес*', desc: 'Современный дизайн и улучшенная эргономика при сохранении легендарных внедорожных качеств NIVA.', img: '/нива_тревел.png', specs: [ { icon: Gauge, label: 'Двигатель', value: '1.7 л / 80 л.с.' }, { icon: Shield, label: 'Привод', value: 'Постоянный 4WD' }, { icon: Fuel, label: 'Расход', value: '10.9 л/100 км' } ], promos: [ { text: 'До 20% выгода по гос.программе', icon: Percent }, { text: 'Выгода до 90 000 ₽ в трейд-ин', icon: RefreshCw }, { text: 'Продажа за 1 день', icon: Zap } ] },
+  { name: 'Aura', filterKey: 'Aura', tagline: 'Бизнес-седан нового поколения', price: 'от 1 399 900 ₽', monthlyFrom: 'от 15 000 ₽/мес*', desc: 'Флагманский седан LADA с просторным салоном, богатым оснащением и представительским характером.', img: '/aura.png', specs: [ { icon: Gauge, label: 'Двигатель', value: '1.8 л / 122 л.с.' }, { icon: Zap, label: 'Разгон 0–100', value: '11.5 с' }, { icon: Fuel, label: 'Расход', value: '7.5 л/100 км' } ], promos: [ { text: 'Выгода до 550 000 ₽', icon: Banknote }, { text: 'Скидка за кредит до 350 000 ₽', icon: FileCheck }, { text: 'Выгода до 100 000 ₽ в трейд-ин', icon: RefreshCw }, { text: 'Скидка по гос. программе 20%', icon: Percent } ] },
+  { name: 'Granta', filterKey: 'Granta', badge: 'ХИТ ПРОДАЖ', tagline: 'Надёжность и доступность', price: 'от 625 000 ₽', monthlyFrom: 'от 4 500 ₽/мес*', desc: 'Самый популярный седан России. Экономичный двигатель, просторный салон, богатая комплектация в каждой версии.', img: '/granta.png', specs: [ { icon: Gauge, label: 'Двигатель', value: '1.6 л / 90–106 л.с.' }, { icon: Zap, label: 'Разгон 0–100', value: '11.5–13 с' }, { icon: Fuel, label: 'Расход', value: '6.4 л/100 км' } ], promos: [ { text: 'Выгода 70 000 ₽ в трейд-ин', icon: RefreshCw }, { text: 'До 20% выгода по гос.программе', icon: Percent }, { text: 'КАСКО в подарок', icon: Gift }, { text: 'Продажа за 1 день', icon: Zap } ] },
+  { name: 'Vesta', filterKey: 'Vesta', tagline: 'Стиль и комфорт', price: 'от 1 130 000 ₽', monthlyFrom: 'от 9 000 ₽/мес*', desc: 'Современный дизайн, продвинутая мультимедийная система и высокий уровень оснащения по доступной цене.', img: '/vesta.png', specs: [ { icon: Gauge, label: 'Двигатель', value: '1.6–1.8 л / 106–122 л.с.' }, { icon: Zap, label: 'Разгон 0–100', value: '10.2–11.8 с' }, { icon: Fuel, label: 'Расход', value: '7.1 л/100 км' } ], promos: [ { text: 'Выгода 100 000 ₽ в трейд-ин', icon: RefreshCw }, { text: 'До 20% выгода по гос.программе', icon: Percent }, { text: 'Тариф "LADA Выгодный" от 0,01%', icon: FileCheck } ] },
+  { name: 'Iskra', filterKey: 'Iskra', tagline: 'Городской хэтчбек', price: 'от 1 030 000 ₽', monthlyFrom: 'от 8 000 ₽/мес*', desc: 'Компактный и манёвренный городской автомобиль с современным дизайном и экономичным мотором.', img: '/iskra.png', specs: [ { icon: Gauge, label: 'Двигатель', value: '1.6 л / 113 л.с.' }, { icon: Zap, label: 'Разгон 0–100', value: '10.5 с' }, { icon: Fuel, label: 'Расход', value: '6.9 л/100 км' } ], promos: [ { text: 'До 20% выгода по гос.программе', icon: Percent }, { text: 'Выгода до 80 000 ₽ в трейд-ин', icon: RefreshCw }, { text: 'Первый взнос от 0 ₽', icon: Banknote }, { text: 'Продажа за 1 день', icon: Zap } ] },
+  { name: 'Largus', filterKey: 'Largus', tagline: 'Пространство и практичность', price: 'от 1 137 000 ₽', monthlyFrom: 'от 8 000 ₽/мес*', desc: 'Семиместный универсал для большой семьи и активного образа жизни. Максимальный объём багажного отделения.', img: '/largus.png', specs: [ { icon: Gauge, label: 'Двигатель', value: '1.6 л / 106 л.с.' }, { icon: Users, label: 'Мест', value: '5 или 7' }, { icon: Fuel, label: 'Расход', value: '7.9 л/100 км' } ], promos: [ { text: 'До 20% выгода по гос.программе', icon: Percent }, { text: 'Выгода до 100 000 ₽ в трейд-ин', icon: RefreshCw }, { text: 'Выгода в лизинг до 570 000 ₽', icon: FileCheck } ] },
+  { name: 'Niva Legend', filterKey: 'Niva Legend', tagline: 'Легенда бездорожья', price: 'от 739 200 ₽', monthlyFrom: 'от 7 500 ₽/мес*', desc: 'Культовый внедорожник с постоянным полным приводом и понижающей передачей. Покоряет любое бездорожье уже 45 лет.', img: '/niva-legend.png', specs: [ { icon: Gauge, label: 'Двигатель', value: '1.7 л / 83 л.с.' }, { icon: Shield, label: 'Привод', value: 'Постоянный 4WD' }, { icon: Fuel, label: 'Расход', value: '10.1 л/100 км' } ], promos: [ { text: 'Доп. оборудование в ПОДАРОК', icon: Gift }, { text: 'До 20% выгода по гос.программе', icon: Percent }, { text: 'Продажа за 1 день', icon: Zap } ] },
+  { name: 'Niva Travel', filterKey: 'Niva Travel', tagline: 'Современный внедорожник', price: 'от 950 000 ₽', monthlyFrom: 'от 8 500 ₽/мес*', desc: 'Современный дизайн и улучшенная эргономика при сохранении легендарных внедорожных качеств NIVA.', img: '/niva-travel.png', specs: [ { icon: Gauge, label: 'Двигатель', value: '1.7 л / 80 л.с.' }, { icon: Shield, label: 'Привод', value: 'Постоянный 4WD' }, { icon: Fuel, label: 'Расход', value: '10.9 л/100 км' } ], promos: [ { text: 'До 20% выгода по гос.программе', icon: Percent }, { text: 'Выгода до 90 000 ₽ в трейд-ин', icon: RefreshCw }, { text: 'Продажа за 1 день', icon: Zap } ] },
 ];
 
 
@@ -71,6 +71,13 @@ export function ModelRange({ onSelectModel }: Props) {
   const prev = useCallback(() => goTo((active - 1 + MODELS.length) % MODELS.length, 'left'), [active, goTo]);
 
   useEffect(() => {
+    MODELS.forEach((m) => {
+      const preload = new Image();
+      preload.src = encodeURI(m.img);
+    });
+  }, []);
+
+  useEffect(() => {
     if (timerRef.current) clearTimeout(timerRef.current);
     timerRef.current = setTimeout(next, SLIDE_INTERVAL);
     return () => { if (timerRef.current) clearTimeout(timerRef.current); };
@@ -83,7 +90,13 @@ export function ModelRange({ onSelectModel }: Props) {
   function onTouchEnd(e: React.TouchEvent) {
     if (touchStartX.current === null) return;
     const dx = e.changedTouches[0].clientX - touchStartX.current;
-    if (Math.abs(dx) > 40) dx < 0 ? next() : prev();
+    if (Math.abs(dx) > 40) {
+      if (dx < 0) {
+        next();
+      } else {
+        prev();
+      }
+    }
     touchStartX.current = null;
   }
 
@@ -118,8 +131,13 @@ export function ModelRange({ onSelectModel }: Props) {
         <div className="relative bg-graphite rounded-3xl overflow-hidden shadow-2xl flex flex-col lg:grid lg:grid-cols-[45%_1fr] lg:h-[620px] select-none border border-white/10" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
           
           <div className="relative h-64 lg:h-full lg:order-2 bg-[#2A323A] overflow-hidden group flex-shrink-0">
-            {/* --- ИЗМЕНЕНО: Добавили класс gpu-layer --- */}
-            <img key={model.name} src={model.img} alt={`LADA ${model.name}`} className={`absolute inset-0 w-full h-full object-cover transition-all duration-700 ease-in-out gpu-layer ${isExiting ? 'scale-110 opacity-0' : 'scale-100 opacity-100'}`} />
+            <img
+              key={model.name}
+              src={encodeURI(model.img)}
+              alt={`LADA ${model.name}`}
+              decoding="async"
+              className={`absolute inset-0 w-full h-full object-cover transition-all duration-700 ease-in-out gpu-layer ${isExiting ? 'scale-110 opacity-0' : 'scale-100 opacity-100'}`}
+            />
             
             <div className="absolute inset-0 bg-gradient-to-t from-graphite/90 via-graphite/40 to-transparent lg:bg-gradient-to-r lg:from-graphite/100 lg:via-graphite/0" />
             

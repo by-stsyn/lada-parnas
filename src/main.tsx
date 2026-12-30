@@ -1,8 +1,11 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { YMInitializer } from 'react-yandex-metrika'; // <-- ПРАВИЛЬНЫЙ ИМПОРТ
+import { YMInitializer } from 'react-yandex-metrika';
+import { captureUtmParams } from './utils/utm';
 import App from './App.tsx';
 import './index.css';
+
+captureUtmParams();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

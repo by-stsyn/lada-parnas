@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
 import { PromoSlider } from './components/PromoSlider';
@@ -15,6 +15,7 @@ import { CallbackModal } from './components/CallbackModal';
 import { ServiceModal } from './components/ServiceModal';
 import { CarDetail } from './components/CarDetail';
 import { useCars } from './hooks/useCars';
+import { trackPageHit } from './utils/sendLead';
 import type { Car } from './types';
 
 function getVinFromPath() {
@@ -34,24 +35,32 @@ export default function App() {
   useEffect(() => {
     function onPop() {
       setDetailVin(getVinFromPath());
+      trackPageHit(window.location.pathname + window.location.search);
     }
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
-  },[]);
+  }, []);
 
   useEffect(() => {
     if (detailVin) window.scrollTo({ top: 0 });
   }, [detailVin]);
 
+  const handleModelFilterApplied = useCallback(() => {
+    setPendingModel('');
+  }, []);
+
   function openDetail(car: Car) {
     const key = car.vin || car.id;
-    window.history.pushState({}, '', `/car/${encodeURIComponent(key)}`);
+    const nextPath = `/car/${encodeURIComponent(key)}`;
+    window.history.pushState({}, '', nextPath);
     setDetailVin(key);
+    trackPageHit(nextPath);
   }
 
   function closeDetail() {
     window.history.pushState({}, '', '/');
     setDetailVin(null);
+    trackPageHit('/');
   }
 
   const detailCar = detailVin
@@ -69,9 +78,13 @@ export default function App() {
   if (detailVin && detailCar) {
     return (
       <>
-        <Header onCallbackRequest={() => setCallbackOpen(true)} onServiceRequest={() => setServiceModalOpen(true)} />
-        <CarDetail car={detailCar} onBack={closeDetail} onBook={setBookingCar} />
-        <Footer />
+        <Header
+          isDetailPage
+          onCallbackRequest={() => setCallbackOpen(true)}
+          onServiceRequest={() => setServiceModalOpen(true)}
+        />
+        <CarDetail car={detailCar} onBack={closeDetail} />
+        <Footer isDetailPage />
         <BookingModal car={bookingCar} onClose={() => setBookingCar(null)} />
         <CallbackModal open={callbackOpen} onClose={() => setCallbackOpen(false)} />
         <ServiceModal open={serviceModalOpen} onClose={() => setServiceModalOpen(false)} />
@@ -81,11 +94,15 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-white font-sans">
-      <Header onCallbackRequest={() => setCallbackOpen(true)} onServiceRequest={() => setServiceModalOpen(true)} />
+      <Header
+        isDetailPage={false}
+        onCallbackRequest={() => setCallbackOpen(true)}
+        onServiceRequest={() => setServiceModalOpen(true)}
+      />
       <Hero />
       <PromoSlider onSelectModel={setPendingModel} />
       <ModelRange onSelectModel={setPendingModel} />
-      <Quiz /> {/* <--- ВОТ ЭТА СТРОЧКА БЫЛА ПРОПУЩЕНА */}
+      <Quiz />
       <Catalog
         cars={cars}
         loading={loading}
@@ -93,13 +110,13 @@ export default function App() {
         onBook={setBookingCar}
         onDetail={openDetail}
         initialModel={pendingModel}
-        onModelFilterApplied={() => setPendingModel('')}
+        onModelFilterApplied={handleModelFilterApplied}
       />
       <TestDrive />
       <TradeIn />
       <CreditCalculator />
       <Contacts />
-      <Footer />
+      <Footer isDetailPage={false} />
       <BookingModal car={bookingCar} onClose={() => setBookingCar(null)} />
       <CallbackModal open={callbackOpen} onClose={() => setCallbackOpen(false)} />
       <ServiceModal open={serviceModalOpen} onClose={() => setServiceModalOpen(false)} />

@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { Check, BadgePercent, Car, ShieldCheck, Gift } from 'lucide-react';
 import { sendLead } from '../utils/sendLead';
+import { formatRuPhone, isPhoneComplete } from '../utils/phone';
 
 function fmt(n: number) { return n.toLocaleString('ru-RU'); }
 
-const BENEFITS =[
+const BENEFITS = [
   { icon: BadgePercent, label: 'Покупка в кредит', value: 'от 0 %' },
   { icon: Car,          label: 'Компенсация проезда', value: 'для иногородних' },
   { icon: ShieldCheck,  label: 'Официальная гарантия', value: '3 года' },
@@ -20,8 +21,9 @@ export function CreditCalculator() {
   const [consent, setConsent]       = useState(false);
   const [loading, setLoading]       = useState(false);
   const [done, setDone]             = useState(false);
+  const [error, setError]           = useState<string | null>(null);
 
-  const SHOWCASE_RATE = 0.169;    // реальная ставка для расчёта
+  const SHOWCASE_RATE = 0.169;    // ориентировочная ставка для расчёта
   const loanAmount   = carPrice - downPayment;
   const monthlyRate  = SHOWCASE_RATE / 12;
   const monthly      = loanAmount > 0 && term > 0
@@ -30,47 +32,37 @@ export function CreditCalculator() {
     : 0;
   const downPct = carPrice > 0 ? Math.round((downPayment / carPrice) * 100) : 0;
 
-  // Функция для удобной маски телефона
-  const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const input = e.target.value.replace(/\D/g, '');
-    if (!input) {
-      setPhone('');
-      return;
-    }
-    const number = input.startsWith('7') || input.startsWith('8') ? input.slice(1) : input;
-    let formatted = '+7';
-    if (number.length > 0) formatted += ` (${number.substring(0, 3)}`;
-    if (number.length >= 4) formatted += `) ${number.substring(3, 6)}`;
-    if (number.length >= 7) formatted += `-${number.substring(6, 8)}`;
-    if (number.length >= 9) formatted += `-${number.substring(8, 10)}`;
-    setPhone(formatted);
-  };
-
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (phone.length < 18) return; // Защита от отправки неполного номера
+    if (!isPhoneComplete(phone)) return;
 
     setLoading(true);
+    setError(null);
 
-    // 1. Собираем все данные из калькулятора в красивое сообщение
-    const creditDetails = `
-📝 Параметры кредита:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-💰 Стоимость авто: ${carPrice.toLocaleString('ru-RU')} ₽
-💵 Первый взнос: ${downPayment.toLocaleString('ru-RU')} ₽
-🗓️ Срок: ${term} мес.
-💳 Ежемесячный платёж: ~ ${Math.round(monthly).toLocaleString('ru-RU')} ₽
-    `.trim();
+    const creditDetails = [
+      'Параметры кредита:',
+      '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━',
+      `Стоимость авто: ${carPrice.toLocaleString('ru-RU')} ₽`,
+      `Первый взнос: ${downPayment.toLocaleString('ru-RU')} ₽`,
+      `Срок: ${term} мес.`,
+      `Ежемесячный платёж (ориентир): ~ ${Math.round(monthly).toLocaleString('ru-RU')} ₽`,
+    ].join('\n');
 
-    // 2. Отправляем всё в нашу универсальную функцию sendLead
-    await sendLead({
-      name: name,
-      phone: phone,
-      form: 'Кредитный калькулятор', // <- Название формы для письма
-      message: creditDetails,       // <- Передаем все детали в одном поле
+    const result = await sendLead({
+      name,
+      phone,
+      form: 'Кредитный калькулятор',
+      formKey: 'credit_calc',
+      message: creditDetails,
     });
 
     setLoading(false);
+
+    if (!result.ok) {
+      setError(result.error || 'Не удалось отправить заявку. Попробуйте ещё раз.');
+      return;
+    }
+
     setDone(true);
   }
   return (
@@ -141,7 +133,7 @@ export function CreditCalculator() {
                 <div>
                   <p className="text-gray-400 text-xs mb-0.5">Ежемесячный платёж</p>
                   <p className="text-white text-3xl font-black leading-none">{fmt(Math.round(monthly))}&nbsp;<span className="text-xl">₽</span></p>
-                  <p className="text-gray-500 text-[11px] mt-1">Кредит {fmt(loanAmount)} ₽ · {term} мес. · 0.1%</p>
+                  <p className="text-gray-500 text-[11px] mt-1">Кредит {fmt(loanAmount)} ₽ · {term} мес. · расчёт по ставке 16,9%</p>
                 </div>
                 <div className="text-right flex-shrink-0">
                   <p className="text-gray-400 text-[10px] uppercase tracking-wider mb-0.5">Тариф</p>
@@ -223,7 +215,7 @@ export function CreditCalculator() {
                     <div>
                       <label className="block text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-1.5">Телефон</label>
                       <input
-                        type="tel" value={phone} onChange={handlePhoneChange} required
+                        type="tel" value={phone} onChange={(e) => setPhone(formatRuPhone(e.target.value))} required
                         placeholder="+7 (___) ___-__-__"
                         className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm text-onyx placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-lada focus:border-transparent"
                       />
@@ -237,8 +229,14 @@ export function CreditCalculator() {
 </span>
                     </label>
 
+                    {error && (
+                      <p className="text-xs text-red-600 bg-red-50 border border-red-100 rounded-xl px-3 py-2">
+                        {error}
+                      </p>
+                    )}
+
                     <button
-                      type="submit" disabled={!consent || loading || phone.length < 18}
+                      type="submit" disabled={!consent || loading || !isPhoneComplete(phone)}
                       className="w-full bg-onyx text-white py-3.5 rounded-full font-bold text-sm hover:bg-black active:scale-95 transition-all disabled:opacity-40 disabled:cursor-not-allowed uppercase tracking-wide"
                     >
                       {loading ? 'Отправка...' : 'Получить одобрение по кредиту'}

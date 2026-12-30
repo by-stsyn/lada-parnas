@@ -27,8 +27,11 @@ export function PhotoSlider({ photos, alt }: Props) {
         className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
         loading="lazy"
         onError={(e) => {
-          (e.currentTarget as HTMLImageElement).src =
-            'https://stackblitz.com/storage/blobs/eyJfcmFpbHMiOnsiZGF0YSI6MTU3Mzc1MjQxLCJwdXIiOiJibG9iX2lkIn19--f2f2b6ef71f010870d9dbb95df757913f2fa67b6/heroph.png';
+          const img = e.currentTarget as HTMLImageElement;
+          if (!img.dataset.fallbackApplied) {
+            img.dataset.fallbackApplied = '1';
+            img.src = '/fallback-iskra.png';
+          }
         }}
       />
 

@@ -1,4 +1,6 @@
 import { CheckCircle, ChevronRight, ArrowDown } from 'lucide-react';
+import { DEALER_PHONE_HREF } from '../utils/phone';
+import { trackPhoneClick } from '../utils/sendLead';
 
 export function Hero() {
   function scrollToCatalog() {
@@ -10,7 +12,7 @@ export function Hero() {
       <div
         className="absolute inset-0 bg-cover bg-[position:75%_center] sm:bg-center"
         style={{
-          backgroundImage: "url('/баннер_искра1.png')"
+          backgroundImage: "url('/hero-iskra.png')"
         }}
       />
       
@@ -68,7 +70,8 @@ export function Hero() {
               Выбрать автомобиль <ChevronRight size={17} />
             </button>
             <a
-              href="tel:+7 (812) 449-68-48"
+              href={DEALER_PHONE_HREF}
+              onClick={trackPhoneClick}
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 border-2 border-white/20 text-white px-6 py-3.5 md:py-4 rounded-full font-semibold text-sm md:text-base hover:bg-white/10 hover:border-white/40 active:scale-95 transition-all"
             >
               Позвонить

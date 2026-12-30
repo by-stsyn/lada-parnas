@@ -15,6 +15,8 @@ export default defineConfig({
       '/feed.php': {
         target: 'https://export.maxposter.ru',
         changeOrigin: true,
+        timeout: 30000,
+        proxyTimeout: 30000,
         rewrite: () => '/dealer-export/1983-38233.xml',
       },
     },
@@ -27,6 +29,8 @@ export default defineConfig({
       '/feed.php': {
         target: 'https://export.maxposter.ru',
         changeOrigin: true,
+        timeout: 30000,
+        proxyTimeout: 30000,
         rewrite: () => '/dealer-export/1983-38233.xml',
       },
     },

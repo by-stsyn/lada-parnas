@@ -1,23 +1,13 @@
-import { useEffect } from 'react';
 import { Phone, MapPin, Clock, ArrowLeft } from 'lucide-react';
+import { DEALER_PHONE_DISPLAY, DEALER_PHONE_HREF } from '../utils/phone';
+import { trackPhoneClick } from '../utils/sendLead';
 
-export function Footer() {
-  const isDetailPage = window.location.pathname.includes('/car/');
+interface FooterProps {
+  isDetailPage?: boolean;
+}
 
-  useEffect(() => {
-    const calltouchId = '15489824';
-    const scriptId = 'calltouch-global-script';
-
-    if (document.getElementById(scriptId) || (window as any).ct) return;
-
-    const script = document.createElement('script');
-    script.id = scriptId;
-    script.type = 'text/javascript';
-    script.innerHTML = `
-      (function(w,d,n,c){w.CalltouchDataObject=n;w[n]=function(){w[n]["callbacks"].push(arguments)};if(!w[n]["callbacks"]){w[n]["callbacks"]=[]}w[n]["loaded"]=false;if(typeof c!=="object"){c=[c]}w[n]["counters"]=c;for(var i=0;i<c.length;i+=1){p(c[i])}function p(cId){var a=d.getElementsByTagName("script")[0],s=d.createElement("script"),i=function(){a.parentNode.insertBefore(s,a)},m=typeof Array.prototype.find === 'function',n=m?"init-min.js":"init.js";s.async=true;s.src="https://mod.calltouch.ru/"+n+"?id="+cId;if(w.opera=="[object Opera]"){d.addEventListener("DOMContentLoaded",i,false)}else{i()}}})(window,document,"ct","${calltouchId}");
-    `;
-    document.head.appendChild(script);
-  },[]);
+export function Footer({ isDetailPage: isDetailPageProp }: FooterProps) {
+  const isDetailPage = isDetailPageProp ?? window.location.pathname.includes('/car/');
 
   return (
     <footer className="bg-onyx text-gray-400">
@@ -40,8 +30,8 @@ export function Footer() {
           <p className="text-[11px] font-bold text-gray-500 uppercase tracking-widest mb-3">Контакты</p>
           <div className="flex items-center gap-2 text-sm">
             <Phone size={13} className="text-lada flex-shrink-0" />
-            <a href="tel:+7 (812) 449-68-48" className="hover:text-white transition-colors">
-              +7 (812) 449-68-48
+            <a href={DEALER_PHONE_HREF} onClick={trackPhoneClick} className="hover:text-white transition-colors">
+              {DEALER_PHONE_DISPLAY}
             </a>
           </div>
           <div className="flex items-start gap-2 text-sm">

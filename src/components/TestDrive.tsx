@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { ArrowRight, Clock, MapPin, Star, ChevronDown, Check, Calendar } from 'lucide-react';
 import { sendLead } from '../utils/sendLead';
+import { formatRuPhone, isPhoneComplete } from '../utils/phone';
 
-const MODELS =['Aura', 'Granta', 'Iskra', 'Largus', 'Niva Legend', 'Niva Travel', 'Vesta'];
+const MODELS = ['Aura', 'Granta', 'Iskra', 'Largus', 'Niva Legend', 'Niva Travel', 'Vesta'];
 
-const HIGHLIGHTS =[
+const HIGHLIGHTS = [
   {
     icon: Clock,
     title: '60 минут',
@@ -22,15 +23,15 @@ const HIGHLIGHTS =[
   },
 ];
 
-const DAYS =['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
-const MONTHS =['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+const DAYS = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+const MONTHS = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
 
 function formatDate(d: Date) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
 function generateUpcomingDates() {
-  const dates =[];
+  const dates = [];
   for (let i = 0; i < 7; i++) {
     const d = new Date();
     d.setDate(d.getDate() + i);
@@ -40,62 +41,53 @@ function generateUpcomingDates() {
 }
 
 export function TestDrive() {
-  const[name, setName] = useState('');
+  const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
-  const[model, setModel] = useState('');
+  const [model, setModel] = useState('');
   const [date, setDate] = useState('');
-  const[consent, setConsent] = useState(false);
+  const [consent, setConsent] = useState(false);
   const [loading, setLoading] = useState(false);
-  const[done, setDone] = useState(false);
+  const [done, setDone] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const upcomingDates = generateUpcomingDates();
   const generatedDateStrs = upcomingDates.map(formatDate);
-  
+
   const isCustomDateSelected = date !== '' && !generatedDateStrs.includes(date);
-  
+
   let customDateObj = null;
   if (isCustomDateSelected) {
     const parts = date.split('-');
     customDateObj = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
   }
 
-  const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const input = e.target.value.replace(/\D/g, ''); 
-    if (!input) {
-      setPhone('');
-      return;
-    }
-    const number = input.startsWith('7') || input.startsWith('8') ? input.slice(1) : input;
-    let formatted = '+7';
-    if (number.length > 0) formatted += ` (${number.substring(0, 3)}`;
-    if (number.length >= 4) formatted += `) ${number.substring(3, 6)}`;
-    if (number.length >= 7) formatted += `-${number.substring(6, 8)}`;
-    if (number.length >= 9) formatted += `-${number.substring(8, 10)}`;
-    setPhone(formatted);
-  };
-
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (phone.length < 18) return; 
+    if (!isPhoneComplete(phone)) return;
     if (!date) {
-      alert('Пожалуйста, выберите желаемую дату тест-драйва');
+      setError('Пожалуйста, выберите желаемую дату тест-драйва.');
       return;
     }
-    
-    setLoading(true);
 
-    // ПРАВИЛЬНАЯ ОТПРАВКА:
-    // Мы передаем модель в поле carTitle, а дату в поле date,
-    // как и ожидает наш шаблон письма.
-    await sendLead({
-      name: name,
-      phone: phone,
-      carTitle: model, // <- Исправлено
-      date: date,      // <- Исправлено
-      form: 'Тест-драйв', // <- Сделал название формы красивее
+    setLoading(true);
+    setError(null);
+
+    const result = await sendLead({
+      name,
+      phone,
+      carTitle: model,
+      date,
+      form: 'Тест-драйв',
+      formKey: 'testdrive',
     });
 
     setLoading(false);
+
+    if (!result.ok) {
+      setError(result.error || 'Не удалось отправить заявку. Попробуйте ещё раз.');
+      return;
+    }
+
     setDone(true);
   }
   return (
@@ -160,7 +152,7 @@ export function TestDrive() {
 
             <div className="relative rounded-2xl overflow-hidden h-52 md:h-64 bg-gray-900">
               <img
-                src="https://stackblitz.com/storage/blobs/eyJfcmFpbHMiOnsiZGF0YSI6MTU3NDA4Njc3LCJwdXIiOiJibG9iX2lkIn19--9cf45b6603b3c6f657490c36ff4ac18fdc54914f/баннер_искра_1.png"
+                src="/banner-iskra.png"
                 alt="LADA тест-драйв"
                 className="w-full h-full object-cover opacity-60"
               />
@@ -169,7 +161,7 @@ export function TestDrive() {
                 <div>
                   <p className="text-lada text-xs font-bold uppercase tracking-widest mb-1">Автопарк дилера</p>
                   <p className="text-white font-black text-xl md:text-2xl leading-tight">
-                    8 моделей LADA<br />
+                    {MODELS.length} моделей LADA<br />
                     <span className="font-normal text-gray-300 text-base">готовы к тест-драйву</span>
                   </p>
                 </div>
@@ -219,7 +211,7 @@ export function TestDrive() {
                         <input
                           type="tel"
                           value={phone}
-                          onChange={handlePhoneChange}
+                          onChange={(e) => setPhone(formatRuPhone(e.target.value))}
                           required
                           placeholder="+7 (___) ___-__-__"
                           className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm text-onyx placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-lada focus:border-transparent transition-shadow"
@@ -337,9 +329,15 @@ export function TestDrive() {
 </span>
                     </label>
 
+                    {error && (
+                      <p className="text-xs text-red-600 bg-red-50 border border-red-100 rounded-xl px-3 py-2">
+                        {error}
+                      </p>
+                    )}
+
                     <button
                       type="submit"
-                      disabled={!consent || loading || phone.length < 18 || !date}
+                      disabled={!consent || loading || !isPhoneComplete(phone) || !date}
                       className="w-full bg-onyx text-white py-3.5 rounded-full font-bold text-sm hover:bg-black active:scale-95 transition-all disabled:opacity-40 disabled:cursor-not-allowed uppercase tracking-wide shadow-sm flex items-center justify-center gap-2 group/btn"
                     >
                       {loading ? 'Отправка...' : (

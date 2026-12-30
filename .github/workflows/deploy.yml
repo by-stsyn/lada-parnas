@@ -1,0 +1,68 @@
+name: Deploy to Reg.ru
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-regru
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    name: Build & FTP Deploy
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install dependencies
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install --no-audit --no-fund
+          fi
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build production bundle
+        env:
+          VITE_CALLTOUCH_SITE_ID: ${{ secrets.VITE_CALLTOUCH_SITE_ID }}
+          VITE_CALLTOUCH_MOD_ID: ${{ secrets.VITE_CALLTOUCH_MOD_ID }}
+          VITE_WEB3FORMS_KEYS: ${{ secrets.VITE_WEB3FORMS_KEYS }}
+          VITE_YANDEX_MAPS_API_KEY: ${{ secrets.VITE_YANDEX_MAPS_API_KEY }}
+        run: npm run build
+
+      - name: Verify required deployment files
+        run: |
+          test -f dist/index.html
+          test -f dist/.htaccess
+          test -f dist/feed.php
+          ls -la dist/ dist/.htaccess dist/feed.php
+
+      - name: Deploy dist/ to Reg.ru via FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          server-dir: ${{ secrets.FTP_SERVER_DIR || './' }}
+          local-dir: ./dist/
+          # По умолчанию используется ftp (на некоторых тарифах Reg.ru FTPS даёт ошибку сертификата).
+          # При необходимости можно задать Repository Variable FTP_PROTOCOL = ftps.
+          protocol: ${{ vars.FTP_PROTOCOL || 'ftp' }}
+          dangerous-clean-slate: false
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/node_modules/**

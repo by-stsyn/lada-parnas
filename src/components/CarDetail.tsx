@@ -1,168 +1,58 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ArrowLeft, Phone, ChevronLeft, ChevronRight,
   Shield, Zap, Gauge, Cog, Car as CarIcon,
   Fuel, Palette, Hash, MapPin, Clock,
   BadgeCheck, RefreshCw, Check, GitMerge, CircleDashed, FileText, DoorOpen, Users
 } from 'lucide-react';
-import { sendLead } from '../utils/sendLead';
+import { sendLead, trackPhoneClick } from '../utils/sendLead';
+import {
+  DEALER_PHONE_DISPLAY,
+  DEALER_PHONE_HREF,
+  formatRuPhone,
+  isPhoneComplete,
+} from '../utils/phone';
+import {
+  translateBody,
+  translateColor,
+  translateCondition,
+  translateDrive,
+  translateFuel,
+  translatePts,
+  translateTransmission,
+  translateWheel,
+  formatEngineVolume,
+} from '../utils/translations';
 import type { Car } from '../types';
 
-function fmt(n: number | string) { return Number(n).toLocaleString('ru-RU'); }
+function fmt(n: number | string) {
+  return Number(n).toLocaleString('ru-RU');
+}
 
-// ЕДИНЫЙ СЛОВАРЬ ПЕРЕВОДОВ ИЗ ФИДА
-const TRANSLATIONS: Record<string, string> = {
-  // Тип двигателя
-  "diesel": "Дизель",
-  "petrol": "Бензин",
-  "petrol_and_gas": "Бензин / Газ",
-  "electric": "Электро",
-  "hybrid": "Гибрид",
+interface Props {
+  car: Car;
+  onBack: () => void;
+}
 
-  // Трансмиссия
-  "manual": "Механика",
-  "automatic": "Автомат",
-  "robotized": "Робот",
-  "variator": "Вариатор",
-  "robot": "Робот",
-  "cvt": "Вариатор",
-
-  // Тип кузова
-  "minivan": "Минивэн",
-  "van": "Фургон",
-  "suv": "Кроссовер",
-  "sedan": "Седан",
-  "hatchback": "Хэтчбек",
-  "universal": "Универсал",
-  "liftback": "Лифтбек",
-  "compactvan": "Компактвэн",
-  "cargo_van": "Грузовой фургон",
-  "cabriolet": "Кабриолет",
-  "coupe": "Купе",
-  "long": "Представительский седан",
-  "pickup": "Пикап",
-  "roadster": "Родстер",
-  "fullmetal_van": "Цельнометаллический фургон",
-  "tent_truck": "Тентованный кузов",
-  "isothermal": "Изотермический",
-  "refrigerator": "Рефрижератор",
-  "ambulance": "Скорая помощь",
-  "minibus": "Минивэн",
-  "flatbed_truck": "Открытая платформа",
-  "chassis": "Шасси",
-  "cistern": "Цистерна",
-  "tipper": "Самосвал",
-  "evacuator": "Эвакуатор",
-  "fastback": "Фастбэк",
-  "microvan": "Микровэн",
-  "phaeton": "Фаэтон",
-  "speedster": "Спидстер",
-  "targa": "Тарга",
-  "refueller": "Заправщик",
-  "flatbed_with_crane": "Платформа с краном",
-  "camper": "Автодом",
-  "trade_van": "Панельный фургон",
-
-  // Привод
-  "front": "Передний",
-  "rear": "Задний",
-  "full_4wd": "Полный",
-  "full": "Полный",
-  "optional_4wd": "Подключаемый полный",
-
-  // Цвет
-  "grey": "Серый",
-  "silver": "Серебристый",
-  "green": "Зеленый",
-  "white": "Белый",
-  "azure": "Синий",
-  "blue": "Голубой",
-  "beige": "Бежевый",
-  "black": "Черный",
-  "brown": "Коричневый",
-  "purple": "Пурпурный",
-  "orange": "Оранжевый",
-  "red": "Красный",
-  "gold": "Золотой",
-  "violet": "Фиолетовый",
-  "yellow": "Желтый",
-  "pink": "Розовый",
-
-  // Расположение руля
-  "left": "Левый",
-  "right": "Правый",
-
-  // ПТС
-  "duplicate": "Дубликат",
-  "original": "Оригинал",
-  "electronic": "Электронный",
-
-  // Состояние
-  "excellent": "Отличное",
-  "good": "Хорошее",
-  "normal": "Нормальное"
-};
-
-const handlePhoneInput = (e: React.ChangeEvent<HTMLInputElement>, setter: (v: string) => void) => {
-  const input = e.target.value.replace(/\D/g, '');
-  if (!input) { setter(''); return; }
-  const number = input.startsWith('7') || input.startsWith('8') ? input.slice(1) : input;
-  let formatted = '+7';
-  if (number.length > 0) formatted += ` (${number.substring(0, 3)}`;
-  if (number.length >= 4) formatted += `) ${number.substring(3, 6)}`;
-  if (number.length >= 7) formatted += `-${number.substring(6, 8)}`;
-  if (number.length >= 9) formatted += `-${number.substring(8, 10)}`;
-  setter(formatted);
-};
-
-interface Props { car: Car; onBack: () => void; onBook: (car: Car) => void; }
-
-export function CarDetail({ car, onBack, onBook }: Props) {
-  console.log("ДАННЫЕ МАШИНЫ ИЗ ФИДА:", car);
-  const[photoIndex, setPhotoIndex] = useState(0);
+export function CarDetail({ car, onBack }: Props) {
+  const [photoIndex, setPhotoIndex] = useState(0);
   const [creditOn, setCreditOn] = useState(false);
   const [tradeinOn, setTradeinOn] = useState(false);
 
-  // УМНЫЙ ПОИСК
- const getProp = (keys: string[], ignoreZero = false) => {
-    for (const k of keys) {
-      let val = (car as any)[k];
-      if (val !== undefined && val !== null && val !== '') {
-        if (typeof val === 'object' && !Array.isArray(val)) {
-          if (val._) val = val._;
-          else continue;
-        }
-        
-        const str = Array.isArray(val) ? String(val.join('\n')) : String(val);
-        if (ignoreZero && (str === '0' || str === '0.0' || str === '0.00')) continue;
-        return str;
-      }
-    }
-    return null;
-  };
-  
-  const rawDrive = getProp(['drive', 'gear_type']);
-  const rawGearbox = getProp(['transmission', 'gearbox']);
-  const rawFuel = getProp(['fuelType', 'fuel_type', 'engine_type']);
-  const rawBody = getProp(['bodyType', 'body_type', 'body']);
-  const rawYear = getProp(['year'], true);
-  let rawEngineVol = getProp(['engineVolume', 'engine_volume', 'volume'], true);
-  let rawEnginePow = getProp(['enginePower', 'engine_power', 'power'], true);
-  const rawColor = getProp(['color']);
-  let rawMileage = getProp(['mileage', 'run']);
-  const rawOwners = getProp(['ownersCount', 'owners_number', 'owners'], true);
-  const rawEquipment = getProp(['equipment', 'complectation', 'complectation_name']);
-  const rawDoors = getProp(['doorsCount', 'doors_count'], true);
-  const rawWheel = getProp(['wheel', 'steering_wheel']);
-  const rawCondition = getProp(['condition', 'state']);
-  const rawPts = getProp(['pts', 'pts_type']);
-  const rawVin = getProp(['vin']);
-  const rawDescription = getProp(['description', 'comment', 'comments', 'remark', 'extras', 'dealer_comment', 'note']);
+  useEffect(() => {
+    setPhotoIndex(0);
+    setCreditOn(false);
+    setTradeinOn(false);
+  }, [car.id]);
+
+  const rawYear = car.year > 0 ? String(car.year) : null;
+  let volLabel = formatEngineVolume(car.engineVolume);
+  let rawEnginePow = car.enginePower > 0 ? String(car.enginePower) : null;
 
   if (car.modification) {
-    if (!rawEngineVol) {
+    if (!volLabel) {
       const vMatch = car.modification.match(/(\d\.\d)/);
-      if (vMatch) rawEngineVol = vMatch[1];
+      if (vMatch) volLabel = `${vMatch[1]} л`;
     }
     if (!rawEnginePow) {
       const pMatch = car.modification.match(/(\d+)\s*л/i);
@@ -170,52 +60,37 @@ export function CarDetail({ car, onBack, onBook }: Props) {
     }
   }
 
-  // УМНЫЙ ПЕРЕВОДЧИК
-  const t = (val: string | null) => {
-    if (!val) return '';
-    const key = String(val).toLowerCase().trim();
-    return TRANSLATIONS[key] || val;
-  };
+  const driveLabel = translateDrive(car.drive);
+  const gearboxLabel = translateTransmission(car.transmission);
+  const fuelLabel = translateFuel(car.fuelType);
+  const bodyLabel = translateBody(car.bodyType);
+  const colorLabel = translateColor(car.color);
+  const wheelLabel = translateWheel(car.wheel);
+  const conditionLabel = translateCondition(car.condition);
+  const ptsLabel = translatePts(car.pts);
 
-  const driveLabel = t(rawDrive);
-  const gearboxLabel = t(rawGearbox);
-  const fuelLabel = t(rawFuel);
-  const bodyLabel = t(rawBody);
-  const colorLabel = t(rawColor);
-  const wheelLabel = t(rawWheel);
-  const conditionLabel = t(rawCondition);
-  const ptsLabel = t(rawPts);
-  
-  let volLabel = rawEngineVol;
-  if (volLabel && !isNaN(Number(volLabel))) {
-    const v = Number(volLabel);
-    volLabel = v > 100 ? (v / 1000).toFixed(1) : v.toFixed(1);
-  }
+  const mileageLabel = car.mileage === 0 ? 'Без пробега' : `${fmt(car.mileage)} км`;
 
-  let mileageLabel = rawMileage;
-  if (mileageLabel === '0') {
-    mileageLabel = 'Без пробега';
-  } else if (mileageLabel) {
-    mileageLabel = `${fmt(mileageLabel)} км`;
-  }
+  const engineDisplay = [
+    volLabel || null,
+    rawEnginePow ? `${rawEnginePow} л.с.` : null,
+  ]
+    .filter(Boolean)
+    .join(' / ');
 
-  const engineDisplay =[
-    volLabel ? `${volLabel} л` : null,
-    rawEnginePow ? `${rawEnginePow} л.с.` : null
-  ].filter(Boolean).join(' / ');
-
-  const appliedDiscount = (creditOn ? (car.creditDiscount || 0) : 0) + (tradeinOn ? (car.tradeinDiscount || 0) : 0);
+  const appliedDiscount =
+    (creditOn ? car.creditDiscount || 0 : 0) + (tradeinOn ? car.tradeinDiscount || 0 : 0);
   const finalPrice = car.price - appliedDiscount;
 
-  const quickSpecs =[
+  const quickSpecs = [
     rawYear && `${rawYear} год`,
-    volLabel && `${volLabel} л`,
+    volLabel || null,
     rawEnginePow && `${rawEnginePow} л.с.`,
-    gearboxLabel,
-    driveLabel,
+    gearboxLabel || null,
+    driveLabel || null,
   ].filter(Boolean) as string[];
 
-  const specs =[
+  const specs = [
     bodyLabel && { icon: CarIcon, label: 'Кузов', value: bodyLabel },
     colorLabel && { icon: Palette, label: 'Цвет', value: colorLabel },
     engineDisplay && { icon: Zap, label: 'Двигатель', value: engineDisplay },
@@ -223,15 +98,18 @@ export function CarDetail({ car, onBack, onBook }: Props) {
     driveLabel && { icon: GitMerge, label: 'Привод', value: driveLabel },
     fuelLabel && { icon: Fuel, label: 'Топливо', value: fuelLabel },
     mileageLabel && { icon: Gauge, label: 'Пробег', value: mileageLabel },
-    rawOwners && { icon: Users, label: 'Владельцы', value: String(rawOwners) },
-    rawDoors && { icon: DoorOpen, label: 'Дверей', value: String(rawDoors) },
+    car.ownersCount && car.ownersCount > 0 ? { icon: Users, label: 'Владельцы', value: String(car.ownersCount) } : null,
+    car.doorsCount && car.doorsCount > 0 ? { icon: DoorOpen, label: 'Дверей', value: String(car.doorsCount) } : null,
     wheelLabel && { icon: CircleDashed, label: 'Руль', value: wheelLabel },
     conditionLabel && { icon: Shield, label: 'Состояние', value: conditionLabel },
     ptsLabel && { icon: FileText, label: 'ПТС', value: ptsLabel },
-    rawVin && { icon: Hash, label: 'VIN', value: rawVin },
+    car.vin && { icon: Hash, label: 'VIN', value: car.vin },
   ].filter(Boolean) as { icon: React.ElementType; label: string; value: string }[];
 
-  const carFullName = `${car.brand} ${car.model} ${rawYear || ''}`;
+  const rawEquipment = car.equipment || car.complectation || null;
+  const rawDescription = car.description || null;
+  const carFullName = `${car.brand} ${car.model} ${rawYear || ''}`.trim();
+  const photos = car.photos.length > 0 ? car.photos : ['/fallback-iskra.png'];
 
   return (
     <div className="min-h-screen bg-gray-50 pb-20">
@@ -249,25 +127,29 @@ export function CarDetail({ car, onBack, onBook }: Props) {
 
       <div className="max-w-7xl mx-auto px-4 py-6 md:py-8">
         <div className="grid lg:grid-cols-[1fr_360px] gap-6 md:gap-8">
-          
           <div className="space-y-6 min-w-0">
-            {/* ГАЛЕРЕЯ */}
             <div className="bg-white rounded-3xl overflow-hidden shadow-sm border border-gray-100">
               <div className="relative bg-gray-100 group" style={{ aspectRatio: '16/9' }}>
                 <img
-                  src={car.photos[photoIndex]}
+                  src={photos[photoIndex] || photos[0]}
                   alt={carFullName}
                   className="w-full h-full object-cover transition-transform duration-500"
-                  onError={(e) => { (e.currentTarget as HTMLImageElement).src = 'https://stackblitz.com/storage/blobs/eyJfcmFpbHMiOnsiZGF0YSI6MTU3NDA4NDc1LCJwdXIiOiJibG9iX2lkIn19--ea8dbc659e071d6449cc688c94e3100c3c432004/баннер_искра_простая.png'; }}
+                  onError={(e) => {
+                    const img = e.currentTarget as HTMLImageElement;
+                    if (!img.dataset.fallbackApplied) {
+                      img.dataset.fallbackApplied = '1';
+                      img.src = '/fallback-iskra.png';
+                    }
+                  }}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-                
-                {car.photos.length > 1 && (
+
+                {photos.length > 1 && (
                   <>
-                    <button onClick={() => setPhotoIndex((i) => (i - 1 + car.photos.length) % car.photos.length)} className="absolute left-3 top-1/2 -translate-y-1/2 bg-white/90 hover:bg-white text-onyx rounded-full p-2.5 shadow-lg opacity-0 group-hover:opacity-100 transition-all transform -translate-x-2 group-hover:translate-x-0">
+                    <button onClick={() => setPhotoIndex((i) => (i - 1 + photos.length) % photos.length)} className="absolute left-3 top-1/2 -translate-y-1/2 bg-white/90 hover:bg-white text-onyx rounded-full p-2.5 shadow-lg opacity-0 group-hover:opacity-100 transition-all transform -translate-x-2 group-hover:translate-x-0" aria-label="Предыдущее фото">
                       <ChevronLeft size={20} />
                     </button>
-                    <button onClick={() => setPhotoIndex((i) => (i + 1) % car.photos.length)} className="absolute right-3 top-1/2 -translate-y-1/2 bg-white/90 hover:bg-white text-onyx rounded-full p-2.5 shadow-lg opacity-0 group-hover:opacity-100 transition-all transform translate-x-2 group-hover:translate-x-0">
+                    <button onClick={() => setPhotoIndex((i) => (i + 1) % photos.length)} className="absolute right-3 top-1/2 -translate-y-1/2 bg-white/90 hover:bg-white text-onyx rounded-full p-2.5 shadow-lg opacity-0 group-hover:opacity-100 transition-all transform translate-x-2 group-hover:translate-x-0" aria-label="Следующее фото">
                       <ChevronRight size={20} />
                     </button>
                   </>
@@ -276,13 +158,13 @@ export function CarDetail({ car, onBack, onBook }: Props) {
                   В наличии
                 </div>
                 <div className="absolute bottom-4 right-4 bg-black/60 backdrop-blur-sm text-white text-xs px-3 py-1.5 rounded-full font-medium">
-                  {photoIndex + 1} / {car.photos.length}
+                  {photoIndex + 1} / {photos.length}
                 </div>
               </div>
 
-              {car.photos.length > 1 && (
+              {photos.length > 1 && (
                 <div className="flex gap-2 p-4 overflow-x-auto scrollbar-hide bg-white border-t border-gray-50">
-                  {car.photos.map((photo, i) => (
+                  {photos.map((photo, i) => (
                     <button key={i} onClick={() => setPhotoIndex(i)} className={`flex-shrink-0 w-20 h-14 rounded-lg overflow-hidden transition-all ${i === photoIndex ? 'ring-2 ring-lada ring-offset-2 opacity-100' : 'opacity-60 hover:opacity-100'}`}>
                       <img src={photo} alt="" className="w-full h-full object-cover" />
                     </button>
@@ -291,13 +173,12 @@ export function CarDetail({ car, onBack, onBook }: Props) {
               )}
             </div>
 
-            {/* ЗАГОЛОВОК */}
             <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-6 md:p-8">
               <h1 className="text-2xl md:text-4xl font-black text-onyx tracking-tight leading-tight mb-2">
                 {carFullName}
               </h1>
               {car.modification && <p className="text-gray-500 font-medium text-sm md:text-base mb-4">{car.modification}</p>}
-              
+
               {quickSpecs.length > 0 && (
                 <div className="flex flex-wrap gap-2 mt-4">
                   {quickSpecs.map((s) => (
@@ -310,10 +191,9 @@ export function CarDetail({ car, onBack, onBook }: Props) {
             </div>
 
             <div className="lg:hidden">
-              <MobilePriceBlock car={car} onBook={onBook} creditOn={creditOn} setCreditOn={setCreditOn} tradeinOn={tradeinOn} setTradeinOn={setTradeinOn} appliedDiscount={appliedDiscount} finalPrice={finalPrice} carFullName={carFullName} />
+              <PriceBlock car={car} creditOn={creditOn} setCreditOn={setCreditOn} tradeinOn={tradeinOn} setTradeinOn={setTradeinOn} appliedDiscount={appliedDiscount} finalPrice={finalPrice} carFullName={carFullName} compact />
             </div>
 
-            {/* ХАРАКТЕРИСТИКИ */}
             {specs.length > 0 && (
               <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-6 md:p-8">
                 <h2 className="text-onyx font-black text-lg mb-6 uppercase tracking-tight">Характеристики</h2>
@@ -329,10 +209,10 @@ export function CarDetail({ car, onBack, onBook }: Props) {
               </div>
             )}
 
-            {/* СТРУКТУРИРОВАННАЯ КОМПЛЕКТАЦИЯ */}
-            {(rawEquipment || rawDescription) && <StructuredEquipment equipment={rawEquipment} description={rawDescription} />}
+            {(rawEquipment || rawDescription) && (
+              <StructuredEquipment equipment={rawEquipment} description={rawDescription} />
+            )}
 
-            {/* ПРЕИМУЩЕСТВА */}
             <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-6 md:p-8">
               <h2 className="text-onyx font-black text-lg mb-6 uppercase tracking-tight">Преимущества дилера</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -358,7 +238,7 @@ export function CarDetail({ car, onBack, onBook }: Props) {
 
           <div className="hidden lg:block">
             <div className="sticky top-24 space-y-4">
-              <DesktopPriceBlock car={car} onBook={onBook} creditOn={creditOn} setCreditOn={setCreditOn} tradeinOn={tradeinOn} setTradeinOn={setTradeinOn} appliedDiscount={appliedDiscount} finalPrice={finalPrice} carFullName={carFullName} />
+              <PriceBlock car={car} creditOn={creditOn} setCreditOn={setCreditOn} tradeinOn={tradeinOn} setTradeinOn={setTradeinOn} appliedDiscount={appliedDiscount} finalPrice={finalPrice} carFullName={carFullName} />
               <DealerBlock />
             </div>
           </div>
@@ -372,32 +252,28 @@ export function CarDetail({ car, onBack, onBook }: Props) {
   );
 }
 
-// -------------------------------------------------------------
-// Вспомогательные компоненты
-// -------------------------------------------------------------
-
 function StructuredEquipment({ equipment, description }: { equipment: string | null; description: string | null }) {
   if (!equipment && !description) return null;
 
-  let items: string[] =[];
+  let items: string[] = [];
   if (equipment) {
-    items = equipment.split(/[\n,;]+/).map(i => i.trim()).filter(Boolean);
+    items = equipment.split(/[\n,;]+/).map((i) => i.trim()).filter(Boolean);
     if (items.length === 1 && equipment.length > 30) {
-       items = equipment.split(/\s+(?=[А-Я][а-я])/).map(i => i.trim()).filter(Boolean);
+      items = equipment.split(/\s+(?=[А-Я][а-я])/).map((i) => i.trim()).filter(Boolean);
     }
   }
 
   const categories: Record<string, string[]> = {
-    'Безопасность':[],
+    'Безопасность': [],
     'Комфорт': [],
-    'Мультимедиа':[],
+    'Мультимедиа': [],
     'Обзор и фары': [],
     'Салон': [],
     'Экстерьер': [],
-    'Прочее':[]
+    'Прочее': [],
   };
 
-  items.forEach(item => {
+  items.forEach((item) => {
     const lower = item.toLowerCase();
     if (/(подушк|безопасност|abs|esp|антиблокир|антипробуксов|устойчивост|тормоз|эра-глонасс|иммобилайзер|сигнализац|креплени|isofix|слепых зон)/.test(lower)) {
       categories['Безопасность'].push(item);
@@ -417,16 +293,17 @@ function StructuredEquipment({ equipment, description }: { equipment: string | n
     }
   });
 
-  const activeCategories = Object.entries(categories).filter(([_, catItems]) => catItems.length > 0);
-
-  const cleanDesc = description ? String(description).replace(/<br\s*\/?>/gi, '\n').replace(/<\/?[^>]+(>|$)/g, "") : "";
-  const descLines = cleanDesc.split('\n').map(l => l.trim()).filter(Boolean);
+  const activeCategories = Object.entries(categories).filter(([, catItems]) => catItems.length > 0);
+  const cleanDesc = description
+    ? String(description).replace(/<br\s*\/?>/gi, '\n').replace(/<\/?[^>]+(>|$)/g, '')
+    : '';
+  const descLines = cleanDesc.split('\n').map((l) => l.trim()).filter(Boolean);
 
   return (
     <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-6 md:p-8">
       <h2 className="text-onyx font-black text-lg mb-6 uppercase tracking-tight">Комплектация</h2>
-      
-      {activeCategories.length > 0 ? (
+
+      {activeCategories.length > 0 && (
         <div className="space-y-6">
           {activeCategories.map(([category, catItems]) => (
             <div key={category}>
@@ -442,8 +319,10 @@ function StructuredEquipment({ equipment, description }: { equipment: string | n
             </div>
           ))}
         </div>
-      ) : (
-        <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
+      )}
+
+      {descLines.length > 0 && (
+        <div className={`space-y-3 text-sm text-gray-600 leading-relaxed ${activeCategories.length > 0 ? 'mt-6 pt-6 border-t border-gray-100' : ''}`}>
           {descLines.map((line, i) => {
             if (line.match(/^[-•*+]/)) {
               return (
@@ -462,11 +341,24 @@ function StructuredEquipment({ equipment, description }: { equipment: string | n
 }
 
 interface PriceBlockProps {
-  car: Car; onBook: (c: Car) => void; creditOn: boolean; setCreditOn: (v: boolean) => void;
-  tradeinOn: boolean; setTradeinOn: (v: boolean) => void; appliedDiscount: number; finalPrice: number; carFullName: string;
+  car: Car;
+  creditOn: boolean;
+  setCreditOn: (v: boolean) => void;
+  tradeinOn: boolean;
+  setTradeinOn: (v: boolean) => void;
+  appliedDiscount: number;
+  finalPrice: number;
+  carFullName: string;
+  compact?: boolean;
 }
 
-function DiscountToggles({ car, creditOn, setCreditOn, tradeinOn, setTradeinOn }: Omit<PriceBlockProps, 'onBook' | 'carFullName' | 'appliedDiscount' | 'finalPrice'>) {
+function DiscountToggles({
+  car,
+  creditOn,
+  setCreditOn,
+  tradeinOn,
+  setTradeinOn,
+}: Pick<PriceBlockProps, 'car' | 'creditOn' | 'setCreditOn' | 'tradeinOn' | 'setTradeinOn'>) {
   const hasAny = (car.creditDiscount || 0) > 0 || (car.tradeinDiscount || 0) > 0;
   if (!hasAny) return null;
 
@@ -481,7 +373,7 @@ function DiscountToggles({ car, creditOn, setCreditOn, tradeinOn, setTradeinOn }
             </span>
             <span className={`text-sm font-bold ${creditOn ? 'text-green-900' : 'text-gray-700'}`}>Кредит</span>
           </div>
-          <span className={`text-sm font-black ${creditOn ? 'text-green-600' : 'text-gray-400'}`}>−{fmt(car.creditDiscount!)} ₽</span>
+          <span className={`text-sm font-black ${creditOn ? 'text-green-600' : 'text-gray-400'}`}>−{fmt(car.creditDiscount)} ₽</span>
         </button>
       )}
       {(car.tradeinDiscount || 0) > 0 && (
@@ -492,40 +384,38 @@ function DiscountToggles({ car, creditOn, setCreditOn, tradeinOn, setTradeinOn }
             </span>
             <span className={`text-sm font-bold ${tradeinOn ? 'text-green-900' : 'text-gray-700'}`}>Трейд-ин</span>
           </div>
-          <span className={`text-sm font-black ${tradeinOn ? 'text-green-600' : 'text-gray-400'}`}>−{fmt(car.tradeinDiscount!)} ₽</span>
+          <span className={`text-sm font-black ${tradeinOn ? 'text-green-600' : 'text-gray-400'}`}>−{fmt(car.tradeinDiscount)} ₽</span>
         </button>
       )}
     </div>
   );
 }
 
-function MobilePriceBlock({ car, onBook, creditOn, setCreditOn, tradeinOn, setTradeinOn, appliedDiscount, finalPrice, carFullName }: PriceBlockProps) {
+function PriceBlock({
+  car,
+  creditOn,
+  setCreditOn,
+  tradeinOn,
+  setTradeinOn,
+  appliedDiscount,
+  finalPrice,
+  carFullName,
+  compact = false,
+}: PriceBlockProps) {
   return (
     <div className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
-      <div className="bg-lada px-6 py-5">
+      <div className={`bg-lada ${compact ? 'px-6 py-5' : 'px-8 pt-6 pb-5'}`}>
         <p className="text-orange-100 text-[11px] font-bold uppercase tracking-widest mb-1">Финальная стоимость</p>
-        <p className="text-white text-3xl font-black">{fmt(finalPrice)}&nbsp;₽</p>
-        {appliedDiscount > 0 && <p className="text-orange-200 text-sm mt-1">Без скидок: {fmt(car.price)} ₽</p>}
+        <p className={`text-white font-black ${compact ? 'text-3xl' : 'text-4xl tracking-tight'}`}>{fmt(finalPrice)}&nbsp;₽</p>
+        {appliedDiscount > 0 && (
+          <p className={`text-orange-200 text-sm ${compact ? 'mt-1' : 'mt-2'}`}>
+            Без скидок: <span className={compact ? '' : 'line-through'}>{fmt(car.price)} ₽</span>
+          </p>
+        )}
       </div>
-      <div className="p-6">
+      <div className={compact ? 'p-6' : 'p-8'}>
         <DiscountToggles car={car} creditOn={creditOn} setCreditOn={setCreditOn} tradeinOn={tradeinOn} setTradeinOn={setTradeinOn} />
-        <BookingForm car={car} onBook={onBook} carFullName={carFullName} />
-      </div>
-    </div>
-  );
-}
-
-function DesktopPriceBlock({ car, onBook, creditOn, setCreditOn, tradeinOn, setTradeinOn, appliedDiscount, finalPrice, carFullName }: PriceBlockProps) {
-  return (
-    <div className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
-      <div className="bg-lada px-8 pt-6 pb-5">
-        <p className="text-orange-100 text-[11px] font-bold uppercase tracking-widest mb-1">Финальная стоимость</p>
-        <p className="text-white text-4xl font-black tracking-tight">{fmt(finalPrice)}&nbsp;₽</p>
-        {appliedDiscount > 0 && <p className="text-orange-200 text-sm mt-2">Без скидок: <span className="line-through">{fmt(car.price)} ₽</span></p>}
-      </div>
-      <div className="p-8">
-        <DiscountToggles car={car} creditOn={creditOn} setCreditOn={setCreditOn} tradeinOn={tradeinOn} setTradeinOn={setTradeinOn} />
-        <BookingForm car={car} onBook={onBook} carFullName={carFullName} />
+        <BookingForm carFullName={carFullName} />
       </div>
     </div>
   );
@@ -540,8 +430,8 @@ function DealerBlock() {
           <MapPin size={18} className="text-lada flex-shrink-0" />
           <span>СПб, ул. Меркурьева, 6 стр.1<br />ст. М. Парнас</span>
         </div>
-        <a href="tel:+7 (812) 449-68-48" className="flex items-center gap-3 text-lada font-bold text-lg hover:underline">
-          <Phone size={18} /> +7 (812) 449-68-48
+        <a href={DEALER_PHONE_HREF} onClick={trackPhoneClick} className="flex items-center gap-3 text-lada font-bold text-lg hover:underline">
+          <Phone size={18} /> {DEALER_PHONE_DISPLAY}
         </a>
         <div className="flex items-center gap-3 text-gray-600">
           <Clock size={18} className="text-lada flex-shrink-0" />
@@ -552,47 +442,75 @@ function DealerBlock() {
   );
 }
 
-function BookingForm({ car, onBook, carFullName }: { car: Car; onBook: (car: Car) => void; carFullName: string }) {
-  const[name, setName] = useState('');
-  const[phone, setPhone] = useState('');
-  const[consent, setConsent] = useState(false);
+function BookingForm({ carFullName }: { carFullName: string }) {
+  const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [consent, setConsent] = useState(false);
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (phone.length < 18) return;
+    if (!isPhoneComplete(phone)) return;
     setLoading(true);
-    await sendLead({ name, phone, carTitle: carFullName, form: 'Бронирование (из карточки)' });
+    setError(null);
+    const result = await sendLead({
+      name,
+      phone,
+      carTitle: carFullName,
+      form: 'Бронирование (из карточки)',
+      formKey: 'booking_detail',
+    });
     setLoading(false);
+    if (!result.ok) {
+      setError(result.error || 'Не удалось отправить заявку. Попробуйте ещё раз.');
+      return;
+    }
     setDone(true);
-    setTimeout(() => onBook(car), 500);
+  }
+
+  if (done) {
+    return (
+      <div className="py-6 text-center bg-green-50 border border-green-100 rounded-2xl px-4">
+        <div className="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-3">
+          <Check size={24} className="text-green-600" />
+        </div>
+        <p className="text-onyx font-black text-base mb-1">Заявка принята!</p>
+        <p className="text-gray-500 text-xs">Менеджер свяжется с вами в течение 15 минут.</p>
+      </div>
+    );
   }
 
   return (
     <form onSubmit={handleSubmit} className="space-y-3">
       <input type="text" value={name} onChange={(e) => setName(e.target.value)} required placeholder="Ваше имя" className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3.5 text-sm text-onyx focus:ring-2 focus:ring-lada focus:bg-white transition-all" />
-      <input type="tel" value={phone} onChange={(e) => handlePhoneInput(e, setPhone)} required placeholder="+7 (___) ___-__-__" className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3.5 text-sm text-onyx focus:ring-2 focus:ring-lada focus:bg-white transition-all" />
+      <input type="tel" value={phone} onChange={(e) => setPhone(formatRuPhone(e.target.value))} required placeholder="+7 (___) ___-__-__" className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3.5 text-sm text-onyx focus:ring-2 focus:ring-lada focus:bg-white transition-all" />
       <label className="flex items-start gap-2.5 cursor-pointer pt-1">
         <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="accent-lada w-4 h-4 mt-0.5" />
-<span className="text-xs text-gray-500 leading-relaxed">
-  Я даю согласие на <a href="/docs/privacy-policy.pdf" target="_blank" rel="noopener noreferrer" className="text-lada hover:underline">обработку персональных данных</a>
-</span>      </label>
-      <button type="submit" disabled={!consent || loading || done} className="w-full bg-onyx text-white mt-2 py-4 rounded-xl font-bold text-sm hover:bg-black active:scale-95 transition-all disabled:opacity-50 uppercase tracking-widest shadow-md">
-        {loading ? 'Отправка...' : done ? 'Заявка принята!' : 'Узнать подробности'}
+        <span className="text-xs text-gray-500 leading-relaxed">
+          Я даю согласие на <a href="/docs/privacy-policy.pdf" target="_blank" rel="noopener noreferrer" className="text-lada hover:underline">обработку персональных данных</a>
+        </span>
+      </label>
+      {error && (
+        <p className="text-xs text-red-600 bg-red-50 border border-red-100 rounded-xl px-3 py-2">{error}</p>
+      )}
+      <button type="submit" disabled={!consent || loading || !isPhoneComplete(phone)} className="w-full bg-onyx text-white mt-2 py-4 rounded-xl font-bold text-sm hover:bg-black active:scale-95 transition-all disabled:opacity-50 uppercase tracking-widest shadow-md">
+        {loading ? 'Отправка...' : 'Узнать подробности'}
       </button>
     </form>
   );
 }
 
 function DetailCredit({ price, carName }: { price: number; carName: string }) {
-  const[down, setDown] = useState(0);
-  const[term, setTerm] = useState(60);
+  const [down, setDown] = useState(0);
+  const [term, setTerm] = useState(60);
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [consent, setConsent] = useState(false);
   const [loading, setLoading] = useState(false);
-  const[done, setDone] = useState(false);
+  const [done, setDone] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const loan = price - down;
   const mr = 0.169 / 12;
@@ -601,18 +519,30 @@ function DetailCredit({ price, carName }: { price: number; carName: string }) {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (phone.length < 18) return;
+    if (!isPhoneComplete(phone)) return;
     setLoading(true);
-    const msg = `💰 Стоимость: ${fmt(price)} ₽ | Взнос: ${fmt(down)} ₽ | Срок: ${term} мес | Платеж: ~${fmt(Math.round(monthly))} ₽`;
-    await sendLead({ name, phone, carTitle: carName, form: 'Кредит (из карточки)', message: msg });
+    setError(null);
+    const msg = `Стоимость: ${fmt(price)} ₽ | Взнос: ${fmt(down)} ₽ | Срок: ${term} мес | Платеж (ориентир): ~${fmt(Math.round(monthly))} ₽`;
+    const result = await sendLead({
+      name,
+      phone,
+      carTitle: carName,
+      form: 'Кредит (из карточки)',
+      formKey: 'credit_detail',
+      message: msg,
+    });
     setLoading(false);
+    if (!result.ok) {
+      setError(result.error || 'Не удалось отправить заявку. Попробуйте ещё раз.');
+      return;
+    }
     setDone(true);
   }
 
   return (
     <div className="bg-onyx rounded-3xl shadow-sm p-6 md:p-8">
       <h2 className="text-white font-black text-lg mb-2 uppercase tracking-tight">Рассчитать кредит</h2>
-      <p className="text-gray-400 text-sm mb-6">Тариф «LADA Выгодный» от 0,01%</p>
+      <p className="text-gray-400 text-sm mb-6">Тариф «LADA Выгодный» от 0,01% (ориентировочный расчёт по ставке 16,9%)</p>
 
       <div className="grid md:grid-cols-2 gap-8">
         <div className="space-y-6">
@@ -626,13 +556,17 @@ function DetailCredit({ price, carName }: { price: number; carName: string }) {
 
         <form onSubmit={handleSubmit} className="space-y-3 flex flex-col justify-end">
           <input type="text" value={name} onChange={(e) => setName(e.target.value)} required placeholder="Ваше имя" className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3.5 text-sm text-white placeholder-gray-500 focus:ring-2 focus:ring-lada" />
-          <input type="tel" value={phone} onChange={(e) => handlePhoneInput(e, setPhone)} required placeholder="+7 (___) ___-__-__" className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3.5 text-sm text-white placeholder-gray-500 focus:ring-2 focus:ring-lada" />
+          <input type="tel" value={phone} onChange={(e) => setPhone(formatRuPhone(e.target.value))} required placeholder="+7 (___) ___-__-__" className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3.5 text-sm text-white placeholder-gray-500 focus:ring-2 focus:ring-lada" />
           <label className="flex items-start gap-2.5 pt-1">
             <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="accent-lada w-4 h-4 mt-0.5" />
-<span className="text-xs text-gray-500 leading-relaxed">
-  Я даю согласие на <a href="/docs/privacy-policy.pdf" target="_blank" rel="noopener noreferrer" className="text-lada hover:underline">обработку персональных данных</a>
-</span>          </label>
-          <button type="submit" disabled={!consent || loading || done} className="w-full bg-lada text-white mt-2 py-4 rounded-xl font-bold text-sm hover:bg-orange-600 disabled:opacity-50 uppercase tracking-widest">
+            <span className="text-xs text-gray-500 leading-relaxed">
+              Я даю согласие на <a href="/docs/privacy-policy.pdf" target="_blank" rel="noopener noreferrer" className="text-lada hover:underline">обработку персональных данных</a>
+            </span>
+          </label>
+          {error && (
+            <p className="text-xs text-red-300 bg-red-500/15 border border-red-400/30 rounded-xl px-3 py-2">{error}</p>
+          )}
+          <button type="submit" disabled={!consent || loading || done || !isPhoneComplete(phone)} className="w-full bg-lada text-white mt-2 py-4 rounded-xl font-bold text-sm hover:bg-orange-600 disabled:opacity-50 uppercase tracking-widest">
             {loading ? 'Отправка...' : done ? 'Заявка принята!' : 'Получить одобрение'}
           </button>
         </form>
@@ -641,7 +575,17 @@ function DetailCredit({ price, carName }: { price: number; carName: string }) {
   );
 }
 
-function CreditSlider({ label, value, min, max, step, onChange, display }: any) {
+interface CreditSliderProps {
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  step: number;
+  onChange: (value: number) => void;
+  display: string;
+}
+
+function CreditSlider({ label, value, min, max, step, onChange, display }: CreditSliderProps) {
   const pct = max > min ? ((value - min) / (max - min)) * 100 : 0;
   return (
     <div>
@@ -658,18 +602,36 @@ function CreditSlider({ label, value, min, max, step, onChange, display }: any) 
 }
 
 function DetailTradeIn({ carName }: { carName: string }) {
-  const[name, setName] = useState(''); const[phone, setPhone] = useState('');
-  const[brand, setBrand] = useState(''); const [model, setModel] = useState('');
-  const[year, setYear] = useState(''); const [mileage, setMileage] = useState('');
-  const [consent, setConsent] = useState(false); const [loading, setLoading] = useState(false); const [done, setDone] = useState(false);
+  const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [brand, setBrand] = useState('');
+  const [model, setModel] = useState('');
+  const [year, setYear] = useState('');
+  const [mileage, setMileage] = useState('');
+  const [consent, setConsent] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [done, setDone] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (phone.length < 18) return;
+    if (!isPhoneComplete(phone)) return;
     setLoading(true);
-    const msg = `🚗 Сдает авто: ${brand} ${model} (${year} г.), Пробег: ${fmt(Number(mileage))} км`;
-    await sendLead({ name, phone, carTitle: carName, form: 'Трейд-ин (из карточки)', message: msg });
+    setError(null);
+    const msg = `Сдает авто: ${brand} ${model} (${year} г.), Пробег: ${fmt(Number(mileage))} км`;
+    const result = await sendLead({
+      name,
+      phone,
+      carTitle: carName,
+      form: 'Трейд-ин (из карточки)',
+      formKey: 'tradein_detail',
+      message: msg,
+    });
     setLoading(false);
+    if (!result.ok) {
+      setError(result.error || 'Не удалось отправить заявку. Попробуйте ещё раз.');
+      return;
+    }
     setDone(true);
   }
 
@@ -687,22 +649,26 @@ function DetailTradeIn({ carName }: { carName: string }) {
       <form onSubmit={handleSubmit} className="space-y-3">
         <div className="grid grid-cols-2 gap-3">
           <input type="text" value={name} onChange={(e) => setName(e.target.value)} required placeholder="Имя" className="border border-gray-200 rounded-xl px-4 py-3.5 text-sm bg-gray-50 focus:bg-white focus:ring-2 focus:ring-lada" />
-          <input type="tel" value={phone} onChange={(e) => handlePhoneInput(e, setPhone)} required placeholder="+7 (___) ___-__-__" className="border border-gray-200 rounded-xl px-4 py-3.5 text-sm bg-gray-50 focus:bg-white focus:ring-2 focus:ring-lada" />
+          <input type="tel" value={phone} onChange={(e) => setPhone(formatRuPhone(e.target.value))} required placeholder="+7 (___) ___-__-__" className="border border-gray-200 rounded-xl px-4 py-3.5 text-sm bg-gray-50 focus:bg-white focus:ring-2 focus:ring-lada" />
         </div>
         <div className="grid grid-cols-2 gap-3">
           <input type="text" value={brand} onChange={(e) => setBrand(e.target.value)} required placeholder="Марка" className="border border-gray-200 rounded-xl px-4 py-3.5 text-sm bg-gray-50 focus:bg-white focus:ring-2 focus:ring-lada" />
           <input type="text" value={model} onChange={(e) => setModel(e.target.value)} required placeholder="Модель" className="border border-gray-200 rounded-xl px-4 py-3.5 text-sm bg-gray-50 focus:bg-white focus:ring-2 focus:ring-lada" />
         </div>
         <div className="grid grid-cols-2 gap-3">
-          <input type="number" value={year} onChange={(e) => setYear(e.target.value)} required placeholder="Год" className="border border-gray-200 rounded-xl px-4 py-3.5 text-sm bg-gray-50 focus:bg-white focus:ring-2 focus:ring-lada" />
-          <input type="number" value={mileage} onChange={(e) => setMileage(e.target.value)} required placeholder="Пробег" className="border border-gray-200 rounded-xl px-4 py-3.5 text-sm bg-gray-50 focus:bg-white focus:ring-2 focus:ring-lada" />
+          <input type="number" min={1990} max={new Date().getFullYear()} value={year} onChange={(e) => setYear(e.target.value)} required placeholder="Год" className="border border-gray-200 rounded-xl px-4 py-3.5 text-sm bg-gray-50 focus:bg-white focus:ring-2 focus:ring-lada" />
+          <input type="number" min={0} value={mileage} onChange={(e) => setMileage(e.target.value)} required placeholder="Пробег" className="border border-gray-200 rounded-xl px-4 py-3.5 text-sm bg-gray-50 focus:bg-white focus:ring-2 focus:ring-lada" />
         </div>
         <label className="flex items-start gap-2.5 pt-1">
           <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="accent-lada w-4 h-4 mt-0.5" />
-<span className="text-xs text-gray-500 leading-relaxed">
-  Я даю согласие на <a href="/docs/privacy-policy.pdf" target="_blank" rel="noopener noreferrer" className="text-lada hover:underline">обработку персональных данных</a>
-</span>        </label>
-        <button type="submit" disabled={!consent || loading || done} className="w-full bg-onyx text-white mt-2 py-4 rounded-xl font-bold text-sm hover:bg-black disabled:opacity-50 uppercase tracking-widest">
+          <span className="text-xs text-gray-500 leading-relaxed">
+            Я даю согласие на <a href="/docs/privacy-policy.pdf" target="_blank" rel="noopener noreferrer" className="text-lada hover:underline">обработку персональных данных</a>
+          </span>
+        </label>
+        {error && (
+          <p className="text-xs text-red-600 bg-red-50 border border-red-100 rounded-xl px-3 py-2">{error}</p>
+        )}
+        <button type="submit" disabled={!consent || loading || done || !isPhoneComplete(phone)} className="w-full bg-onyx text-white mt-2 py-4 rounded-xl font-bold text-sm hover:bg-black disabled:opacity-50 uppercase tracking-widest">
           {loading ? 'Отправка...' : done ? 'Заявка принята!' : 'Оценить мой автомобиль'}
         </button>
       </form>
