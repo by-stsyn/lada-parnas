@@ -1,6 +1,7 @@
 import { ArrowLeft } from 'lucide-react';
 import { DEALER_PHONE_DISPLAY, DEALER_PHONE_HREF } from '../utils/phone';
 import { trackPhoneClick } from '../utils/sendLead';
+import { FooterGarland, ChristmasTreeMini, GiftCluster, HollySprig } from './NewYearDecor';
 
 interface FooterProps {
   isDetailPage?: boolean;
@@ -11,7 +12,8 @@ export function Footer({ isDetailPage: isDetailPageProp }: FooterProps) {
 
   return (
     <footer className="bg-surface border-t border-line text-subtle">
-      <div className="max-w-7xl mx-auto px-4 md:px-6 py-14">
+      <FooterGarland />
+      <div className="max-w-7xl mx-auto px-4 md:px-6 pt-6 pb-14">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
           {/* Brand */}
           <div>
@@ -27,8 +29,9 @@ export function Footer({ isDetailPage: isDetailPageProp }: FooterProps) {
               <path d="M130.198 6.76562H122.556V23.4484H129.532C131.102 23.4639 132.668 23.3125 134.203 22.9971C135.566 22.7086 136.823 22.0657 137.838 21.1374C139.381 19.6416 140.152 17.6315 140.152 15.107C140.152 12.5177 139.39 10.5158 137.866 9.10151C136.211 7.54425 133.655 6.76562 130.198 6.76562ZM134.522 18.8339C133.473 19.6865 131.745 20.112 129.337 20.1103H126.363V10.0713H129.779C132.007 10.0713 133.654 10.5399 134.72 11.4773C135.687 12.3299 136.17 13.5273 136.17 15.0696C136.17 16.685 135.621 17.9398 134.522 18.8339Z" />
               <path d="M155.993 23.4484H159.998L152.234 6.76562H148.378L140.612 23.4484H144.617L146.075 20.2075H154.52L155.993 23.4484ZM150.291 10.2208L153.185 16.862H147.443L150.291 10.2208Z" />
             </svg>
-            <p className="text-[14px] font-bold uppercase tracking-[0.04em] text-steel mb-1">
+            <p className="text-[14px] font-bold uppercase tracking-[0.04em] text-steel mb-1 inline-flex items-center gap-1.5">
               LADA Прагматика Парнас
+              <HollySprig size="sm" />
             </p>
             <p className="text-[14px] text-subtle leading-relaxed">
               Официальный дилер LADA в Санкт-Петербурге
@@ -56,44 +59,50 @@ export function Footer({ isDetailPage: isDetailPageProp }: FooterProps) {
           </div>
 
           {/* Navigation */}
-          <div>
-            <p className="text-[12px] font-bold text-steel uppercase tracking-[0.06em] mb-4">
-              Навигация
-            </p>
-            <ul className="space-y-2 text-[14px]">
-              {isDetailPage ? (
-                <li>
-                  <a
-                    href="/"
-                    className="inline-flex items-center gap-1.5 text-steel hover:text-lada transition-colors"
-                  >
-                    <ArrowLeft size={14} strokeWidth={1.5} />
-                    Вернуться в каталог
-                  </a>
-                </li>
-              ) : (
-                <>
-                  <li><a href="#models" className="text-subtle hover:text-steel transition-colors">Модельный ряд</a></li>
-                  <li><a href="#catalog" className="text-subtle hover:text-steel transition-colors">Авто в наличии</a></li>
-                  <li><a href="#tradein" className="text-subtle hover:text-steel transition-colors">Трейд-ин</a></li>
-                  <li><a href="#credit" className="text-subtle hover:text-steel transition-colors">Кредит и рассрочка</a></li>
-                  <li><a href="#testdrive" className="text-subtle hover:text-steel transition-colors">Тест-драйв</a></li>
-                  <li><a href="#contacts" className="text-subtle hover:text-steel transition-colors">Контакты</a></li>
-                </>
-              )}
-            </ul>
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <p className="text-[12px] font-bold text-steel uppercase tracking-[0.06em] mb-4">
+                Навигация
+              </p>
+              <ul className="space-y-2 text-[14px]">
+                {isDetailPage ? (
+                  <li>
+                    <a
+                      href="/"
+                      className="inline-flex items-center gap-1.5 text-steel hover:text-lada transition-colors"
+                    >
+                      <ArrowLeft size={14} strokeWidth={1.5} />
+                      Вернуться в каталог
+                    </a>
+                  </li>
+                ) : (
+                  <>
+                    <li><a href="#models" className="text-subtle hover:text-steel transition-colors">Модельный ряд</a></li>
+                    <li><a href="#catalog" className="text-subtle hover:text-steel transition-colors">Авто в наличии</a></li>
+                    <li><a href="#tradein" className="text-subtle hover:text-steel transition-colors">Трейд-ин</a></li>
+                    <li><a href="#credit" className="text-subtle hover:text-steel transition-colors">Кредит и рассрочка</a></li>
+                    <li><a href="#testdrive" className="text-subtle hover:text-steel transition-colors">Тест-драйв</a></li>
+                    <li><a href="#contacts" className="text-subtle hover:text-steel transition-colors">Контакты</a></li>
+                  </>
+                )}
+              </ul>
+            </div>
+            <ChristmasTreeMini size="md" withGifts className="hidden lg:inline-flex flex-shrink-0 -mt-1" />
           </div>
         </div>
 
         {/* Disclaimer */}
-        <div className="border-t border-line mt-10 pt-6 space-y-2.5">
-          <p className="text-[12px] text-footnote leading-[1.5]">
-            <sup>¹</sup>{' '}
-            Указанная стоимость является ориентировочной и не является публичной офертой. Цена сформирована с учётом программ государственной поддержки, трейд-ин, кредитования и страхования. Условия уточняйте у менеджеров.
-          </p>
-          <p className="text-[12px] text-footnote">
-            © {new Date().getFullYear()} LADA Прагматика Парнас. Все права защищены.
-          </p>
+        <div className="border-t border-line mt-10 pt-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div className="space-y-2.5">
+            <p className="text-[12px] text-footnote leading-[1.5]">
+              <sup>¹</sup>{' '}
+              Указанная стоимость является ориентировочной и не является публичной офертой. Цена сформирована с учётом программ государственной поддержки, трейд-ин, кредитования и страхования. Условия уточняйте у менеджеров.
+            </p>
+            <p className="text-[12px] text-footnote">
+              © {new Date().getFullYear()} LADA Прагматика Парнас. Все права защищены.
+            </p>
+          </div>
+          <GiftCluster preset="pair" withCandyCane className="hidden sm:inline-flex lg:hidden flex-shrink-0" />
         </div>
       </div>
     </footer>

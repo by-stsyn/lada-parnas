@@ -14,6 +14,7 @@ import { BookingModal } from './components/BookingModal';
 import { CallbackModal } from './components/CallbackModal';
 import { ServiceModal } from './components/ServiceModal';
 import { CarDetail } from './components/CarDetail';
+import { Snowfall, SectionGarland } from './components/NewYearDecor';
 import { useCars } from './hooks/useCars';
 import { trackPageHit } from './utils/sendLead';
 import type { Car } from './types';
@@ -88,6 +89,7 @@ export default function App() {
         <BookingModal car={bookingCar} onClose={() => setBookingCar(null)} />
         <CallbackModal open={callbackOpen} onClose={() => setCallbackOpen(false)} />
         <ServiceModal open={serviceModalOpen} onClose={() => setServiceModalOpen(false)} />
+        <Snowfall />
       </>
     );
   }
@@ -102,7 +104,9 @@ export default function App() {
       <Hero />
       <PromoSlider onSelectModel={setPendingModel} />
       <ModelRange onSelectModel={setPendingModel} />
+      <SectionGarland variant="lush" bgClass="bg-surface" />
       <Quiz />
+      <SectionGarland variant="bulbs" bgClass="bg-white" />
       <Catalog
         cars={cars}
         loading={loading}
@@ -112,14 +116,19 @@ export default function App() {
         initialModel={pendingModel}
         onModelFilterApplied={handleModelFilterApplied}
       />
+      <SectionGarland variant="lush" bgClass="bg-surface" />
       <TestDrive />
+      <SectionGarland variant="bulbs" bgClass="bg-white" />
       <TradeIn />
+      <SectionGarland variant="lush" bgClass="bg-surface" />
       <CreditCalculator />
+      <SectionGarland variant="bulbs" bgClass="bg-white" />
       <Contacts />
       <Footer isDetailPage={false} />
       <BookingModal car={bookingCar} onClose={() => setBookingCar(null)} />
       <CallbackModal open={callbackOpen} onClose={() => setCallbackOpen(false)} />
       <ServiceModal open={serviceModalOpen} onClose={() => setServiceModalOpen(false)} />
+      <Snowfall />
     </div>
   );
 }

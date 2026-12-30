@@ -3,6 +3,7 @@ import { X } from 'lucide-react';
 import type { Car } from '../types';
 import { sendLead } from '../utils/sendLead';
 import { formatRuPhone, isPhoneComplete } from '../utils/phone';
+import { SnowDrift, HollySprig } from './NewYearDecor';
 
 interface Props {
   car: Car | null;
@@ -70,12 +71,16 @@ export function BookingModal({ car, onClose }: Props) {
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4" onClick={onClose}>
       <div className="absolute inset-0 bg-[#262626]/55" />
       <div
-        className="relative bg-white border border-line-strong w-full max-w-md overflow-hidden"
+        className="relative bg-white border border-line-strong w-full max-w-md"
         onClick={(e) => e.stopPropagation()}
       >
+        <SnowDrift variant="card" />
         <div className="bg-surface px-6 py-5 border-b border-line flex items-start justify-between gap-4">
           <div>
-            <h2 className="lada-h3">Забронировать</h2>
+            <h2 className="lada-h3 inline-flex items-center gap-2">
+              Забронировать
+              <HollySprig size="sm" />
+            </h2>
             <p className="text-[14px] text-muted mt-0.5">{carTitle}</p>
             <p className="text-[16px] font-bold text-lada mt-1 tabular-nums">{fmt(car.price)} ₽</p>
           </div>

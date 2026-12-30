@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { sendLead } from '../utils/sendLead';
 import { formatRuPhone, isPhoneComplete } from '../utils/phone';
 import { ArrowRight } from 'lucide-react';
+import { SnowDrift, ChristmasTreeMini, HangingBaubles, HollySprig } from './NewYearDecor';
 
 const QUESTIONS = [
   {
@@ -77,9 +78,10 @@ export function Quiz() {
   }
 
   return (
-    <section className="bg-white border-t border-line py-16 md:py-20">
+    <section className="bg-white border-t border-line py-16 md:py-20 overflow-x-clip">
       <div className="max-w-7xl mx-auto px-4 md:px-6">
-        <div className="border border-line-strong bg-white grid grid-cols-1 lg:grid-cols-[1fr_340px]">
+        <div className="relative border border-line-strong bg-white grid grid-cols-1 lg:grid-cols-[1fr_340px]">
+          <SnowDrift variant="card" />
           <div className="p-6 md:p-10 flex flex-col justify-center">
             {!isQuizFinished ? (
               <>
@@ -196,14 +198,20 @@ export function Quiz() {
             )}
           </div>
 
-          <div className="bg-surface border-t lg:border-t-0 lg:border-l border-line p-6 md:p-8 flex flex-col justify-between">
-            <div>
-              <p className="text-[12px] font-bold uppercase tracking-[0.06em] text-lada mb-3">
+          <div className="relative bg-surface border-t lg:border-t-0 lg:border-l border-line p-6 md:p-8 flex flex-col justify-between overflow-hidden">
+            <HangingBaubles count={3} align="right" className="hidden sm:block" />
+            <div className="relative z-10 pr-0 sm:pr-20 pt-2 sm:pt-4">
+              <p className="text-[12px] font-bold uppercase tracking-[0.06em] text-lada mb-3 inline-flex items-center gap-1.5">
                 Бонус за прохождение
+                <HollySprig size="sm" />
               </p>
               <p className="text-[15px] text-body leading-relaxed">
                 Пройдите опрос до конца и получите персональный промокод на дополнительную выгоду или комплект зимней резины при покупке LADA!
               </p>
+            </div>
+
+            <div className="mt-6 flex justify-center">
+              <ChristmasTreeMini size="md" withGifts />
             </div>
 
             {!isQuizFinished && (

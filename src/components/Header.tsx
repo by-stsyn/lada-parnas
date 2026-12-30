@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Phone, Menu, X } from 'lucide-react';
 import { DEALER_PHONE_DISPLAY, DEALER_PHONE_HREF } from '../utils/phone';
 import { trackPhoneClick } from '../utils/sendLead';
+import { HeaderGarland } from './NewYearDecor';
 
 interface Props {
   isDetailPage?: boolean;
@@ -87,7 +88,7 @@ export function Header({ isDetailPage: isDetailPageProp, onCallbackRequest, onSe
 
             <button
               onClick={onCallbackRequest}
-              className="hidden sm:inline-flex items-center justify-center h-[34px] px-[18px] rounded-[17px] border border-body text-body hover:bg-body hover:text-white text-[11px] md:text-[12px] font-bold uppercase tracking-[1px] whitespace-nowrap transition-colors duration-150"
+              className="ny-snow-btn hidden sm:inline-flex items-center justify-center h-[34px] px-[18px] rounded-[17px] border border-body text-body hover:bg-body hover:text-white text-[11px] md:text-[12px] font-bold uppercase tracking-[1px] whitespace-nowrap transition-colors duration-150"
             >
               Заказать звонок
             </button>
@@ -173,6 +174,8 @@ export function Header({ isDetailPage: isDetailPageProp, onCallbackRequest, onSe
           </div>
         </div>
       )}
+
+      <HeaderGarland />
     </header>
   );
 }

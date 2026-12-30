@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { PhotoSlider } from './PhotoSlider';
+import { SnowDrift, HollySprig } from './NewYearDecor';
 import {
   translateTransmission,
   translateDrive,
@@ -52,11 +53,18 @@ export function CarCard({ car, onBook, onDetail }: Props) {
   ].filter(Boolean) as { label: string; value: string }[];
 
   return (
-    <article className="bg-white border border-line hover:border-line-strong transition-colors duration-150 overflow-hidden flex flex-col">
-      <div className="relative cursor-pointer bg-surface-alt" onClick={() => onDetail(car)}>
+    <article className="relative bg-white border border-line hover:border-line-strong transition-colors duration-150 flex flex-col">
+      <SnowDrift variant="thin" />
+      <div className="relative cursor-pointer bg-surface-alt overflow-hidden" onClick={() => onDetail(car)}>
         <PhotoSlider photos={photos} alt={`${car.brand} ${car.model}`} />
         <div className="absolute top-3 left-3 bg-white/95 text-steel text-[11px] font-bold uppercase tracking-[0.06em] px-2.5 py-1 border border-line">
           В наличии{year > 0 ? ` · ${year}` : ''}
+        </div>
+        <div
+          className="absolute top-2.5 right-2.5 pointer-events-none select-none flex items-center gap-1"
+          aria-hidden="true"
+        >
+          <HollySprig size="sm" />
         </div>
       </div>
 

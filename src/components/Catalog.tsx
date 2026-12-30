@@ -2,6 +2,7 @@ import { useState, useMemo, useEffect, useRef } from 'react';
 import { SlidersHorizontal, X, ChevronDown, Check, ArrowDownUp } from 'lucide-react';
 import { CarCard } from './CarCard';
 import { SkeletonCard } from './SkeletonCard';
+import { GiftCluster, SnowDrift } from './NewYearDecor';
 import { translateTransmission, translateDrive, translateBody, translateColor } from '../utils/translations';
 import type { Car } from '../types';
 
@@ -160,18 +161,21 @@ export function Catalog({
   const rightPercent = 100 - ((maxVal - minMaxPrices.min) / (minMaxPrices.max - minMaxPrices.min || 1)) * 100;
 
   return (
-    <section id="catalog" className="bg-surface border-t border-line py-16 md:py-20 catalog-section scroll-mt-[104px]">
+    <section id="catalog" className="bg-surface border-t border-line py-16 md:py-20 catalog-section scroll-mt-[104px] overflow-x-clip">
       <div className="max-w-7xl mx-auto px-4 md:px-6">
         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8">
-          <div>
-            <p className="lada-eyebrow mb-2">Склад дилера</p>
-            <h2 className="lada-h2">Автомобили в наличии</h2>
+          <div className="flex items-end gap-5">
+            <div>
+              <p className="lada-eyebrow mb-2">Склад дилера</p>
+              <h2 className="lada-h2">Автомобили в наличии</h2>
+            </div>
+            <GiftCluster preset="trio" withCandyCane className="hidden lg:inline-flex mb-0.5" />
           </div>
 
           {!loading && cars.length > 0 && (
             <button
               onClick={() => setShowFilters((v) => !v)}
-              className={`inline-flex items-center gap-2 h-[38px] px-5 rounded-[24px] border text-[12px] font-bold uppercase tracking-[1px] transition-colors self-start sm:self-auto whitespace-nowrap ${
+              className={`ny-snow-btn inline-flex items-center gap-2 h-[38px] px-5 rounded-[24px] border text-[12px] font-bold uppercase tracking-[1px] transition-colors self-start sm:self-auto whitespace-nowrap ${
                 showFilters || activeFiltersCount > 0
                   ? 'bg-steel text-white border-steel'
                   : 'bg-white text-body border-body hover:bg-body hover:text-white'
@@ -198,7 +202,8 @@ export function Catalog({
           }`}
         >
           {cars.length > 0 && (
-            <div className="bg-white border border-line p-5 md:p-6">
+            <div className="relative bg-white border border-line p-5 md:p-6">
+              <SnowDrift variant="thin" />
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-6">
                 <CustomSelect
                   label="Модель"

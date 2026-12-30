@@ -1,6 +1,12 @@
 import { useState } from 'react';
 import { sendLead } from '../utils/sendLead';
 import { formatRuPhone, isPhoneComplete } from '../utils/phone';
+import {
+  GiftCluster,
+  SnowDrift,
+  PineCornerSwag,
+  HollySprig,
+} from './NewYearDecor';
 
 function fmt(n: number) {
   return n.toLocaleString('ru-RU');
@@ -69,21 +75,25 @@ export function CreditCalculator() {
   }
 
   return (
-    <section id="credit" className="bg-white border-t border-line py-16 md:py-20 scroll-mt-[104px]">
+    <section id="credit" className="bg-white border-t border-line py-16 md:py-20 scroll-mt-[104px] overflow-x-clip">
       <div className="max-w-7xl mx-auto px-4 md:px-6">
-        <div className="mb-10 md:mb-12">
-          <p className="lada-eyebrow mb-2">Официальный дилер</p>
-          <h2 className="lada-h2 mb-3">Кредит на LADA</h2>
-          <p className="text-[16px] text-body max-w-xl">
-            Одобрение за 15 минут. Без справок о доходах. Ставка от 0%.
-          </p>
+        <div className="mb-10 md:mb-12 flex items-end justify-between gap-6">
+          <div>
+            <p className="lada-eyebrow mb-2">Официальный дилер</p>
+            <h2 className="lada-h2 mb-3">Кредит на LADA</h2>
+            <p className="text-[16px] text-body max-w-xl">
+              Одобрение за 15 минут. Без справок о доходах. Ставка от 0%.
+            </p>
+          </div>
+          <GiftCluster preset="grand" withCandyCane className="hidden md:inline-flex mb-1 flex-shrink-0" />
         </div>
 
         <div className="grid lg:grid-cols-2 gap-8 items-start">
           {/* LEFT — calculator + benefits */}
           <div className="space-y-6">
             {/* Key numbers row */}
-            <div className="grid grid-cols-3 border border-line bg-surface divide-x divide-line">
+            <div className="relative grid grid-cols-3 border border-line bg-surface divide-x divide-line">
+              <SnowDrift variant="thin" />
               <div className="p-4 md:p-5">
                 <p className="text-[24px] md:text-[30px] font-light text-lada tabular-nums leading-none mb-1.5">
                   90%
@@ -105,7 +115,8 @@ export function CreditCalculator() {
             </div>
 
             {/* Sliders */}
-            <div className="bg-surface border border-line p-6 md:p-8 space-y-6">
+            <div className="relative bg-surface border border-line p-6 md:p-8 space-y-6">
+              <SnowDrift variant="card" />
               <SliderField
                 label="Стоимость автомобиля"
                 value={carPrice}
@@ -168,7 +179,10 @@ export function CreditCalculator() {
                     key={label}
                     className="flex items-baseline justify-between gap-4 py-3"
                   >
-                    <span className="text-[14px] text-muted">{label}</span>
+                    <span className="text-[14px] text-muted inline-flex items-center gap-1.5">
+                      {label}
+                      {label === 'Подарки' && <HollySprig size="sm" />}
+                    </span>
                     <span className="text-[14px] font-bold text-steel text-right whitespace-nowrap">
                       {value}
                     </span>
@@ -179,9 +193,14 @@ export function CreditCalculator() {
           </div>
 
           {/* RIGHT — approval form */}
-          <div className="bg-white border border-line-strong p-6 md:p-8">
-            <div className="mb-6 pb-4 border-b border-line">
-              <h3 className="lada-h3">Получить одобрение</h3>
+          <div className="relative bg-white border border-line-strong p-6 md:p-8">
+            <SnowDrift variant="card" />
+            <PineCornerSwag position="top-right" baubleColor="gold" className="hidden sm:block" />
+            <div className="mb-6 pb-4 border-b border-line pr-0 sm:pr-16 pt-2">
+              <h3 className="lada-h3 inline-flex items-center gap-2">
+                Получить одобрение
+                <HollySprig size="sm" />
+              </h3>
               <p className="text-[14px] text-muted mt-1">
                 Решение за 15 минут — без влияния на кредитную историю
               </p>

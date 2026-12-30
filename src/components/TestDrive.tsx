@@ -2,6 +2,13 @@ import { useState } from 'react';
 import { ChevronDown, Calendar } from 'lucide-react';
 import { sendLead } from '../utils/sendLead';
 import { formatRuPhone, isPhoneComplete } from '../utils/phone';
+import {
+  SnowDrift,
+  PineCornerSwag,
+  HangingBaubles,
+  GiftCluster,
+  HollySprig,
+} from './NewYearDecor';
 
 const MODELS = ['Aura', 'Granta', 'Iskra', 'Largus', 'Niva Legend', 'Niva Travel', 'Vesta'];
 
@@ -88,7 +95,7 @@ export function TestDrive() {
   }
 
   return (
-    <section id="testdrive" className="bg-white border-t border-line py-16 md:py-20 scroll-mt-[104px]">
+    <section id="testdrive" className="bg-white border-t border-line py-16 md:py-20 scroll-mt-[104px] overflow-x-clip">
       <style>{`
         .native-date-picker {
           position: absolute;
@@ -132,36 +139,51 @@ export function TestDrive() {
               ))}
             </div>
 
-            <div className="relative overflow-hidden h-56 md:h-72 border border-line bg-[#262626]">
-              <img
-                src="/banner-iskra.png"
-                alt="LADA тест-драйв"
-                className="w-full h-full object-cover"
+            <div className="relative h-56 md:h-72 border border-line bg-[#262626]">
+              <SnowDrift variant="card" />
+              <PineCornerSwag position="top-left" baubleColor="gold" />
+              <HangingBaubles count={3} align="right" className="hidden sm:block" />
+              <GiftCluster
+                preset="trio"
+                withCandyCane
+                className="hidden sm:inline-flex absolute -bottom-3 right-5 z-30"
               />
-              <div
-                className="absolute inset-0"
-                style={{
-                  background:
-                    'linear-gradient(90deg, rgba(22, 25, 29, 0.72) 0%, rgba(22, 25, 29, 0.25) 65%, rgba(22, 25, 29, 0.08) 100%)',
-                }}
-              />
-              <div className="absolute inset-0 flex items-end p-6 md:p-8">
-                <div>
-                  <p className="text-[12px] font-bold uppercase tracking-[0.08em] text-white/80 mb-1">
-                    Автопарк дилера
-                  </p>
-                  <p className="text-[22px] md:text-[26px] font-light uppercase text-white leading-tight">
-                    {MODELS.length} моделей LADA готовы к тест-драйву
-                  </p>
+              <div className="relative w-full h-full overflow-hidden">
+                <img
+                  src="/banner-iskra.png"
+                  alt="LADA тест-драйв"
+                  className="w-full h-full object-cover"
+                />
+                <div
+                  className="absolute inset-0"
+                  style={{
+                    background:
+                      'linear-gradient(90deg, rgba(22, 25, 29, 0.72) 0%, rgba(22, 25, 29, 0.25) 65%, rgba(22, 25, 29, 0.08) 100%)',
+                  }}
+                />
+                <div className="absolute inset-0 flex items-end p-6 md:p-8 pr-6 sm:pr-40">
+                  <div>
+                    <p className="text-[12px] font-bold uppercase tracking-[0.08em] text-white/80 mb-1">
+                      Автопарк дилера
+                    </p>
+                    <p className="text-[22px] md:text-[26px] font-light uppercase text-white leading-tight">
+                      {MODELS.length} моделей LADA готовы к тест-драйву
+                    </p>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
 
           <div className="lg:col-span-2">
-            <div className="bg-surface border border-line p-6 md:p-8">
-              <div className="mb-6 pb-4 border-b border-line-strong">
-                <h3 className="lada-h3">Записаться на тест-драйв</h3>
+            <div className="relative bg-surface border border-line p-6 md:p-8">
+              <SnowDrift variant="card" />
+              <PineCornerSwag position="top-right" baubleColor="red" className="hidden sm:block" />
+              <div className="mb-6 pb-4 border-b border-line-strong pt-6 sm:pt-7">
+                <h3 className="lada-h3 inline-flex items-center gap-2">
+                  Записаться на тест-драйв
+                  <HollySprig size="sm" className="flex-shrink-0" />
+                </h3>
                 <p className="text-[14px] text-muted mt-1">
                   Менеджер подтвердит время в течение 15 минут
                 </p>

@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { ChevronRight, ChevronLeft } from 'lucide-react';
+import { GiftCluster, SnowDrift, PineCornerSwag, HollySprig } from './NewYearDecor';
 
 interface Spec {
   label: string;
@@ -236,14 +237,17 @@ export function ModelRange({ onSelectModel }: Props) {
   const isExiting = !!animDir;
 
   return (
-    <section id="models" className="bg-surface border-t border-line py-16 md:py-20 scroll-mt-[104px]">
+    <section id="models" className="bg-surface border-t border-line py-16 md:py-20 scroll-mt-[104px] overflow-x-clip">
       <div className="max-w-7xl mx-auto px-4 md:px-6">
-        <div className="mb-8 md:mb-10">
-          <p className="lada-eyebrow mb-2">Официальный дилер</p>
-          <h2 className="lada-h2 mb-3">Модельный ряд LADA</h2>
-          <p className="text-[16px] text-body max-w-2xl">
-            Найдите свой идеальный автомобиль — от городского хэтчбека до настоящего внедорожника
-          </p>
+        <div className="mb-8 md:mb-10 flex items-end justify-between gap-6">
+          <div>
+            <p className="lada-eyebrow mb-2">Официальный дилер</p>
+            <h2 className="lada-h2 mb-3">Модельный ряд LADA</h2>
+            <p className="text-[16px] text-body max-w-2xl">
+              Найдите свой идеальный автомобиль — от городского хэтчбека до настоящего внедорожника
+            </p>
+          </div>
+          <GiftCluster preset="grand" withCandyCane className="hidden md:inline-flex mb-1 flex-shrink-0" />
         </div>
 
         {/* Flat underline model tabs */}
@@ -264,11 +268,14 @@ export function ModelRange({ onSelectModel }: Props) {
         </div>
 
         {/* Main flat showcase */}
-        <div
-          className="bg-white border border-line grid grid-cols-1 lg:grid-cols-[44%_56%] overflow-hidden select-none"
-          onTouchStart={onTouchStart}
-          onTouchEnd={onTouchEnd}
-        >
+        <div className="relative">
+          <SnowDrift variant="card" />
+          <PineCornerSwag position="top-right" baubleColor="striped" className="hidden sm:block" />
+          <div
+            className="bg-white border border-line grid grid-cols-1 lg:grid-cols-[44%_56%] overflow-hidden select-none"
+            onTouchStart={onTouchStart}
+            onTouchEnd={onTouchEnd}
+          >
           {/* Photo panel */}
           <div className="relative h-64 sm:h-80 lg:h-[520px] lg:order-2 bg-surface-alt overflow-hidden group">
             <img
@@ -344,8 +351,9 @@ export function ModelRange({ onSelectModel }: Props) {
 
               {/* Quiet promos list */}
               <div className="mb-6">
-                <p className="text-[12px] font-bold uppercase tracking-[0.06em] text-subtle mb-2.5">
+                <p className="text-[12px] font-bold uppercase tracking-[0.06em] text-subtle mb-2.5 inline-flex items-center gap-1.5">
                   Действующие предложения
+                  <HollySprig size="sm" />
                 </p>
                 <ul className="space-y-1.5">
                   {model.promos.map((text) => (
@@ -381,6 +389,7 @@ export function ModelRange({ onSelectModel }: Props) {
                 </button>
               </div>
             </div>
+          </div>
           </div>
         </div>
 

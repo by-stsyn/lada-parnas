@@ -2,6 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { MapPin, Navigation } from 'lucide-react';
 import { DEALER_PHONE_DISPLAY, DEALER_PHONE_HREF } from '../utils/phone';
 import { trackPhoneClick } from '../utils/sendLead';
+import {
+  GiftCluster,
+  SnowDrift,
+  PineCornerSwag,
+  HollySprig,
+} from './NewYearDecor';
 
 const DEALER_COORDS: [number, number] = [60.071757, 30.340078];
 const YANDEX_MAPS_LINK = 'https://yandex.ru/maps/?text=Санкт-Петербург+ул+Меркурьева+6';
@@ -155,19 +161,27 @@ export function Contacts() {
   }, []);
 
   return (
-    <section id="contacts" className="bg-surface border-t border-line py-16 md:py-20 scroll-mt-[104px]">
+    <section id="contacts" className="bg-surface border-t border-line py-16 md:py-20 scroll-mt-[104px] overflow-x-clip">
       <div className="max-w-7xl mx-auto px-4 md:px-6">
-        <div className="mb-10">
-          <p className="lada-eyebrow mb-2">Свяжитесь с нами</p>
-          <h2 className="lada-h2">Контакты и адрес</h2>
+        <div className="mb-10 flex items-end justify-between gap-6">
+          <div>
+            <p className="lada-eyebrow mb-2">Свяжитесь с нами</p>
+            <h2 className="lada-h2">Контакты и адрес</h2>
+          </div>
+          <GiftCluster preset="trio" withCandyCane className="hidden sm:inline-flex mb-0.5 flex-shrink-0" />
         </div>
 
-        <div className="bg-white border border-line grid grid-cols-1 lg:grid-cols-2 min-h-[460px]">
+        <div className="relative bg-white border border-line grid grid-cols-1 lg:grid-cols-2 min-h-[460px]">
+          <SnowDrift variant="card" />
+          <PineCornerSwag position="top-left" baubleColor="red" className="hidden sm:block" />
           {/* Left info */}
           <div className="p-8 md:p-10 flex flex-col justify-between">
             <div>
-              <div className="mb-8 pb-6 border-b border-line">
-                <h3 className="lada-h3 mb-1">LADA Прагматика Парнас</h3>
+              <div className="mb-8 pb-6 border-b border-line pt-7 sm:pt-8">
+                <h3 className="lada-h3 mb-1 inline-flex items-center gap-2 flex-wrap">
+                  LADA Прагматика Парнас
+                  <HollySprig size="sm" />
+                </h3>
                 <p className="text-[14px] text-muted">Официальный дилер LADA в Санкт-Петербурге</p>
               </div>
 

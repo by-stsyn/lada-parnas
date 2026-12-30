@@ -1,6 +1,14 @@
 import { useState } from 'react';
 import { sendLead } from '../utils/sendLead';
 import { formatRuPhone, isPhoneComplete } from '../utils/phone';
+import {
+  SnowDrift,
+  PineCornerSwag,
+  HangingBaubles,
+  GiftCluster,
+  ChristmasTreeMini,
+  HollySprig,
+} from './NewYearDecor';
 
 const PERKS = [
   {
@@ -67,21 +75,26 @@ export function TradeIn() {
   }
 
   return (
-    <section id="tradein" className="bg-surface border-t border-line py-16 md:py-20 scroll-mt-[104px]">
+    <section id="tradein" className="bg-surface border-t border-line py-16 md:py-20 scroll-mt-[104px] overflow-x-clip">
       <div className="max-w-7xl mx-auto px-4 md:px-6">
-        <div className="mb-10">
-          <p className="lada-eyebrow mb-2">Выгодный обмен</p>
-          <h2 className="lada-h2 mb-3">Трейд-ин: обменяйте свой автомобиль</h2>
-          <p className="text-[16px] text-body max-w-xl">
-            Сдайте ваш старый автомобиль и получите скидку на новую LADA прямо сегодня
-          </p>
+        <div className="mb-10 flex items-end justify-between gap-6">
+          <div>
+            <p className="lada-eyebrow mb-2">Выгодный обмен</p>
+            <h2 className="lada-h2 mb-3">Трейд-ин: обменяйте свой автомобиль</h2>
+            <p className="text-[16px] text-body max-w-xl">
+              Сдайте ваш старый автомобиль и получите скидку на новую LADA прямо сегодня
+            </p>
+          </div>
+          <GiftCluster preset="trio" withCandyCane className="hidden md:inline-flex mb-1 flex-shrink-0" />
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 border border-line bg-white">
+        <div className="relative grid grid-cols-1 md:grid-cols-2 border border-line bg-white">
+          <SnowDrift variant="card" />
           {/* Left perks panel */}
-          <div className="bg-surface-contrast p-8 md:p-10 flex flex-col justify-between border-b md:border-b-0 md:border-r border-line">
-            <div>
-              <h3 className="lada-h3 mb-2">Почему трейд-ин в LADA Прагматика?</h3>
+          <div className="relative bg-surface-contrast p-8 md:p-10 flex flex-col justify-between border-b md:border-b-0 md:border-r border-line overflow-hidden">
+            <PineCornerSwag position="top-left" baubleColor="red" className="hidden sm:block" />
+            <div className="relative z-10">
+              <h3 className="lada-h3 mb-2 pt-7 sm:pt-8">Почему трейд-ин в LADA Прагматика?</h3>
               <p className="text-[15px] text-body mb-8 leading-relaxed">
                 Мы принимаем автомобили любых марок, в любом состоянии. Оценка — бесплатно и без обязательств.
               </p>
@@ -103,19 +116,26 @@ export function TradeIn() {
               </div>
             </div>
 
-            <div className="mt-8 pt-6 border-t border-line-strong">
+            <div className="mt-8 pt-6 border-t border-line-strong flex items-end justify-between gap-4">
               <p className="text-[12px] text-muted leading-relaxed">
                 Принимаем авто с пробегом и без ПТС, кредитные и в лизинге. Уточняйте у менеджера.
               </p>
+              <ChristmasTreeMini size="sm" withGifts className="hidden sm:inline-flex flex-shrink-0" />
             </div>
           </div>
 
           {/* Right form panel */}
-          <div className="bg-white p-8 md:p-10">
-            <h3 className="lada-h3 mb-1.5">Узнайте стоимость вашего авто</h3>
-            <p className="text-[14px] text-muted mb-6">
-              Заполните форму — менеджер оценит автомобиль и перезвонит в течение 15 минут
-            </p>
+          <div className="relative bg-white p-8 md:p-10 overflow-hidden">
+            <HangingBaubles count={3} align="right" className="hidden sm:block" />
+            <div className="relative z-10 pr-0 sm:pr-20 pt-2">
+              <h3 className="lada-h3 mb-1.5 inline-flex items-center gap-2 flex-wrap">
+                Узнайте стоимость вашего авто
+                <HollySprig size="sm" />
+              </h3>
+              <p className="text-[14px] text-muted mb-6">
+                Заполните форму — менеджер оценит автомобиль и перезвонит в течение 15 минут
+              </p>
+            </div>
 
             {done ? (
               <div className="py-12 text-center bg-surface border border-line px-6">

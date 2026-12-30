@@ -193,3 +193,632 @@
 .gpu-layer {
   will-change: transform, opacity;
 }
+
+/* ==========================================================================
+   New Year "Jingle Bells" decorations (remove this block when rolling back)
+   ========================================================================== */
+
+/* Fluffy snow caps perched on top of capsule buttons */
+.lada-btn-primary,
+.lada-btn-secondary,
+.lada-btn-outline-light,
+.ny-snow-btn {
+  position: relative;
+}
+
+.lada-btn-primary::before,
+.lada-btn-secondary::before,
+.lada-btn-outline-light::before,
+.ny-snow-btn::before {
+  content: '';
+  position: absolute;
+  top: -6px;
+  left: 9px;
+  right: 9px;
+  height: 12px;
+  pointer-events: none;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 20' preserveAspectRatio='none'%3E%3Cpath d='M2 13 C8 3, 20 2, 29 7 C36 2, 52 1, 61 6 C72 2, 89 3, 98 7 C109 1, 128 1, 138 6 C149 2, 165 3, 178 13 C173 16, 165 14, 158 16 C148 19, 138 15, 128 17 C116 19, 102 15, 90 17 C76 19, 63 15, 51 17 C39 19, 28 15, 17 16 C10 17, 4 15, 2 13 Z' fill='%23f8fbff' stroke='%23a9c2dc' stroke-width='1.35'/%3E%3C/svg%3E");
+}
+
+.ny-snow-btn::before {
+  top: -5px;
+  left: 8px;
+  right: 8px;
+  height: 10px;
+}
+
+/* Snowbank drift strips along cards, banners, hero bottom, and modals */
+.ny-snow-drift {
+  position: absolute;
+  left: -1px;
+  right: -1px;
+  background-repeat: repeat-x;
+  z-index: 25;
+}
+
+.ny-snow-drift-card {
+  top: -8px;
+  height: 17px;
+  background-size: 240px 17px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 22' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='sg' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ffffff'/%3E%3Cstop offset='100%25' stop-color='%23e1edf8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 13 C14 3, 30 3, 44 10 C56 2, 74 2, 86 11 C98 4, 118 3, 134 10 C148 2, 168 3, 182 11 C196 3, 222 3, 240 13 L240 18 C222 22, 200 17, 182 20 C162 22, 142 17, 122 20 C102 22, 80 17, 58 20 C38 22, 18 17, 0 18 Z' fill='url(%23sg)' stroke='%239cb9d6' stroke-width='1.1'/%3E%3C/svg%3E");
+}
+
+.ny-snow-drift-thin {
+  top: -5px;
+  height: 12px;
+  background-size: 160px 12px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 16' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='st' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ffffff'/%3E%3Cstop offset='100%25' stop-color='%23e3eef9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 10 C12 2, 26 2, 38 8 C52 1, 70 2, 84 8 C98 2, 118 2, 132 8 C142 2, 152 3, 160 10 L160 13 C144 16, 126 12, 108 14 C86 16, 66 12, 46 14 C28 16, 14 12, 0 13 Z' fill='url(%23st)' stroke='%23a6c1dc' stroke-width='1'/%3E%3C/svg%3E");
+}
+
+.ny-snow-drift-hero-bottom {
+  bottom: -2px;
+  height: 22px;
+  background-size: 360px 22px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 28' preserveAspectRatio='none'%3E%3Cpath d='M0 18 Q35 2, 74 14 T152 10 T232 15 T302 7 T360 18 L360 28 L0 28 Z' fill='%23ffffff'/%3E%3Cpath d='M0 18 Q35 2, 74 14 T152 10 T232 15 T302 7 T360 18' fill='none' stroke='%23cfe0f0' stroke-width='1.5'/%3E%3C/svg%3E");
+}
+
+/* Lush evergreen pine garland arc */
+.ny-pine-arc {
+  position: relative;
+  width: 100%;
+  height: 22px;
+  border-bottom: 5px solid #1f4d34;
+  border-radius: 0 0 100% 100%;
+  box-shadow: 0 2px 4px rgba(15, 38, 25, 0.25);
+}
+
+.ny-pine-arc::after {
+  content: '';
+  position: absolute;
+  inset: 0 -2px -5px -2px;
+  border-bottom: 5px dashed #2e6e48;
+  border-radius: 0 0 100% 100%;
+  opacity: 0.9;
+}
+
+/* Corner spruce pine bough with crisp needles */
+.ny-corner-swag {
+  position: absolute;
+  top: -8px;
+  width: 96px;
+  height: 68px;
+  z-index: 26;
+}
+
+.ny-corner-swag-left {
+  left: -8px;
+}
+
+.ny-corner-swag-right {
+  right: -8px;
+}
+
+.ny-pine-cluster {
+  position: absolute;
+  top: 0;
+  width: 92px;
+  height: 48px;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 110 56'%3E%3Cpath d='M8 10 Q38 14 82 26' stroke='%234a311e' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3Cpath d='M8 10 L18 2 M12 10 L26 4 M18 12 L28 2 M24 13 L38 5 M32 14 L46 6 M40 16 L54 8 M48 18 L64 11 M58 20 L74 14 M68 22 L84 18 M76 25 L94 22 M12 11 L6 26 M16 12 L14 30 M22 14 L22 33 M30 15 L30 36 M38 17 L38 38 M46 19 L48 40 M54 21 L58 41 M64 23 L70 41 M74 26 L82 40' stroke='%231d4e33' stroke-width='3.2' stroke-linecap='round'/%3E%3Cpath d='M10 10 L22 4 M16 11 L32 6 M26 13 L42 8 M36 15 L52 10 M46 17 L64 13 M58 20 L76 16 M70 23 L88 20 M14 12 L12 24 M22 14 L24 28 M32 16 L34 31 M42 18 L44 33 M52 20 L56 35 M64 23 L68 35' stroke='%2333784e' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M22 13 L30 7 M40 16 L48 11 M62 21 L72 17 M34 18 L36 27 M52 22 L54 31' stroke='%23f2f8ff' stroke-width='1.5' stroke-linecap='round' opacity='0.75'/%3E%3C/svg%3E");
+}
+
+.ny-corner-swag-left .ny-pine-cluster {
+  left: 0;
+}
+
+.ny-corner-swag-right .ny-pine-cluster {
+  right: 0;
+  transform: scaleX(-1);
+}
+
+/* Satin ribbon bow */
+.ny-bow {
+  position: relative;
+  display: inline-block;
+  width: 20px;
+  height: 16px;
+  pointer-events: none;
+}
+
+.ny-bow-xs {
+  transform: scale(0.82);
+}
+
+.ny-bow-md {
+  transform: scale(1.22);
+}
+
+.ny-bow-loop {
+  position: absolute;
+  top: 1px;
+  width: 9px;
+  height: 8px;
+  border-radius: 50% 50% 40% 50%;
+}
+
+.ny-bow-loop-l {
+  left: 1px;
+  transform: rotate(-18deg);
+}
+
+.ny-bow-loop-r {
+  right: 1px;
+  border-radius: 50% 50% 50% 40%;
+  transform: rotate(18deg);
+}
+
+.ny-bow-tail {
+  position: absolute;
+  top: 6px;
+  width: 4px;
+  height: 9px;
+  border-radius: 0 0 2px 2px;
+}
+
+.ny-bow-tail-l {
+  left: 5px;
+  transform: rotate(20deg);
+}
+
+.ny-bow-tail-r {
+  right: 5px;
+  transform: rotate(-20deg);
+}
+
+.ny-bow-knot {
+  position: absolute;
+  top: 3px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  z-index: 2;
+}
+
+.ny-bow-red .ny-bow-loop,
+.ny-bow-red .ny-bow-tail {
+  background: linear-gradient(135deg, #f25558 0%, #c82328 100%);
+  box-shadow: 0 1px 2px rgba(90, 12, 16, 0.35);
+}
+.ny-bow-red .ny-bow-knot {
+  background: #a51a1f;
+}
+
+.ny-bow-gold .ny-bow-loop,
+.ny-bow-gold .ny-bow-tail {
+  background: linear-gradient(135deg, #ffe38f 0%, #d8a231 100%);
+  box-shadow: 0 1px 2px rgba(102, 70, 10, 0.3);
+}
+.ny-bow-gold .ny-bow-knot {
+  background: #b6831e;
+}
+
+/* Holly sprig with glossy red berries */
+.ny-holly {
+  position: relative;
+  width: 28px;
+  height: 20px;
+}
+
+.ny-holly-leaf {
+  position: absolute;
+  top: 5px;
+  width: 14px;
+  height: 8px;
+  background: linear-gradient(135deg, #3c8656 0%, #1d5033 100%);
+  border-radius: 80% 10% 80% 10%;
+  box-shadow: 0 1px 2px rgba(12, 34, 21, 0.25);
+}
+
+.ny-holly-leaf-l {
+  left: 0;
+  transform: rotate(-18deg);
+}
+
+.ny-holly-leaf-r {
+  right: 0;
+  transform: scaleX(-1) rotate(-18deg);
+}
+
+.ny-holly-berry {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 28%, #ff9999 0%, #dc2f34 45%, #8d1419 100%);
+  box-shadow: 0 1px 2px rgba(70, 8, 12, 0.35);
+  z-index: 2;
+}
+
+.ny-holly-berry-1 {
+  top: 4px;
+  left: 9px;
+}
+
+.ny-holly-berry-2 {
+  top: 4px;
+  left: 14px;
+}
+
+.ny-holly-berry-3 {
+  top: 9px;
+  left: 11px;
+}
+
+/* Striped candy cane prop */
+.ny-candy-cane {
+  position: relative;
+  display: inline-block;
+  width: 24px;
+  height: 44px;
+  background-repeat: no-repeat;
+  background-size: contain;
+  background-position: center bottom;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 52'%3E%3Cdefs%3E%3Cpattern id='cs' width='8' height='8' patternUnits='userSpaceOnUse' patternTransform='rotate(-38)'%3E%3Crect width='8' height='8' fill='%23ffffff'/%3E%3Crect width='4' height='8' fill='%23d82b33'/%3E%3C/pattern%3E%3C/defs%3E%3Cpath d='M18 48 L18 15 C18 6, 6 6, 6 15' fill='none' stroke='%23b51f26' stroke-width='7.2' stroke-linecap='round'/%3E%3Cpath d='M18 48 L18 15 C18 6, 6 6, 6 15' fill='none' stroke='url(%23cs)' stroke-width='5.8' stroke-linecap='round'/%3E%3C/svg%3E");
+  transform: rotate(-12deg);
+}
+
+.ny-candy-cane-flip {
+  transform: scaleX(-1) rotate(-12deg);
+}
+
+/* Twinkling fairy garland bulbs */
+@keyframes ny-twinkle {
+  0%, 100% {
+    opacity: 0.98;
+  }
+  50% {
+    opacity: 0.42;
+  }
+}
+
+.ny-bulb {
+  position: absolute;
+  width: 7px;
+  height: 9px;
+  border-radius: 50% 50% 55% 55%;
+  transform: translateX(-50%);
+  animation: ny-twinkle 2.6s ease-in-out infinite;
+}
+
+.ny-bulb::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: 50%;
+  width: 4px;
+  height: 2.5px;
+  border-radius: 1px;
+  background: #2b4536;
+  transform: translateX(-50%);
+}
+
+.ny-bulb-sm {
+  width: 6px;
+  height: 7px;
+}
+
+.ny-bulb-gold {
+  background: #ffd166;
+  box-shadow: 0 0 5px 1px rgba(255, 209, 102, 0.72);
+}
+
+.ny-bulb-warm {
+  background: #fff3c4;
+  box-shadow: 0 0 5px 1px rgba(255, 238, 173, 0.74);
+}
+
+.ny-bulb-red {
+  background: #e04646;
+  box-shadow: 0 0 5px 1px rgba(224, 70, 70, 0.7);
+}
+
+.ny-bulb-green {
+  background: #38a86e;
+  box-shadow: 0 0 5px 1px rgba(56, 168, 110, 0.68);
+}
+
+.ny-bulb-lada {
+  background: #e37639;
+  box-shadow: 0 0 5px 1px rgba(227, 118, 57, 0.72);
+}
+
+@keyframes ny-star-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 0.86;
+  }
+}
+
+.ny-star-twinkle {
+  animation: ny-star-pulse 2.6s ease-in-out infinite;
+}
+
+/* Glossy hanging Christmas baubles */
+@keyframes ny-sway {
+  0%, 100% {
+    transform: translateX(-50%) rotate(-3deg);
+  }
+  50% {
+    transform: translateX(-50%) rotate(3deg);
+  }
+}
+
+.ny-bauble-wrap {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: top center;
+  transform: translateX(-50%);
+  animation: ny-sway 4.2s ease-in-out infinite;
+}
+
+.ny-bauble-cap {
+  width: 5px;
+  height: 3.5px;
+  border-radius: 1px 1px 0 0;
+  background: linear-gradient(90deg, #b89445, #f5e2a3, #9e7a2f);
+  margin-bottom: -1px;
+  z-index: 1;
+}
+
+.ny-bauble-cap-lg {
+  width: 9px;
+  height: 6px;
+}
+
+.ny-bauble {
+  display: block;
+  border-radius: 50%;
+  box-shadow:
+    inset -3px -4px 6px rgba(0, 0, 0, 0.25),
+    0 3px 6px rgba(0, 0, 0, 0.22);
+}
+
+.ny-bauble-red {
+  background: radial-gradient(circle at 32% 28%, #ff9d9d 0%, #dc3538 35%, #8f161b 100%);
+}
+
+.ny-bauble-gold {
+  background: radial-gradient(circle at 32% 28%, #fff7d1 0%, #e9b949 38%, #9d6f12 100%);
+}
+
+.ny-bauble-silver {
+  background: radial-gradient(circle at 32% 28%, #ffffff 0%, #d3e1ef 42%, #7f97b0 100%);
+}
+
+.ny-bauble-lada {
+  background: radial-gradient(circle at 32% 28%, #ffc6a4 0%, #e37639 40%, #9b3f10 100%);
+}
+
+.ny-bauble-green {
+  background: radial-gradient(circle at 32% 28%, #a6f0c6 0%, #2b8a57 42%, #134a2c 100%);
+}
+
+.ny-bauble-striped {
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.72) 0%, transparent 45%),
+    repeating-linear-gradient(
+      -28deg,
+      #d62e35 0px,
+      #d62e35 4px,
+      #f8d57a 4px,
+      #f8d57a 6.5px,
+      #ffffff 6.5px,
+      #ffffff 9.5px
+    );
+}
+
+/* 3D Wrapped Gift Boxes */
+.ny-gift {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.ny-gift-bow {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 22px;
+  height: 11px;
+  z-index: 4;
+}
+
+.ny-gift-bow::before,
+.ny-gift-bow::after {
+  content: '';
+  position: absolute;
+  top: 1px;
+  width: 11px;
+  height: 9px;
+  border-radius: 50% 50% 25% 50%;
+  background: var(--gift-ribbon, #f4c85b);
+  box-shadow: inset 0 -2px 2px rgba(0, 0, 0, 0.18);
+}
+
+.ny-gift-bow::before {
+  left: 0;
+  transform: rotate(-16deg);
+}
+
+.ny-gift-bow::after {
+  right: 0;
+  border-radius: 50% 50% 50% 25%;
+  transform: rotate(16deg);
+}
+
+.ny-gift-lid {
+  position: relative;
+  height: 27%;
+  margin: 0 -2px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--gift-lid-top, #e04646), var(--gift-lid-bot, #b82127));
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.22);
+  overflow: hidden;
+  z-index: 3;
+}
+
+.ny-gift-body {
+  position: relative;
+  flex: 1;
+  border-radius: 0 0 2px 2px;
+  background: linear-gradient(135deg, var(--gift-body-top, #cf3438) 0%, var(--gift-body-bot, #96181e) 100%);
+  overflow: hidden;
+  z-index: 2;
+}
+
+.ny-gift-ribbon-v {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 20%;
+  min-width: 5px;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.25), var(--gift-ribbon, #f4c85b) 35%, var(--gift-ribbon-dark, #cfa032) 100%);
+}
+
+.ny-gift-ribbon-h {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 46%;
+  height: 18%;
+  min-height: 4px;
+  transform: translateY(-50%);
+  background: linear-gradient(180deg, var(--gift-ribbon, #f4c85b), var(--gift-ribbon-dark, #cfa032));
+}
+
+.ny-gift-ribbon-h-lid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.ny-gift-snow {
+  position: absolute;
+  top: 0;
+  left: 2px;
+  right: 2px;
+  height: 3.5px;
+  border-radius: 0 0 60% 60%;
+  background: #f8fbff;
+  opacity: 0.92;
+  z-index: 5;
+}
+
+.ny-gift-red-gold {
+  --gift-lid-top: #e84b4e;
+  --gift-lid-bot: #bc2429;
+  --gift-body-top: #d6363a;
+  --gift-body-bot: #8f161b;
+  --gift-ribbon: #f7cf68;
+  --gift-ribbon-dark: #c99622;
+}
+
+.ny-gift-lada-cream {
+  --gift-lid-top: #f0894f;
+  --gift-lid-bot: #d46526;
+  --gift-body-top: #e37639;
+  --gift-body-bot: #ad4912;
+  --gift-ribbon: #fff6e5;
+  --gift-ribbon-dark: #d9cbb2;
+}
+
+.ny-gift-pine-gold {
+  --gift-lid-top: #377a52;
+  --gift-lid-bot: #215135;
+  --gift-body-top: #2c6644;
+  --gift-body-bot: #173b26;
+  --gift-ribbon: #f2c45a;
+  --gift-ribbon-dark: #bf8e22;
+}
+
+.ny-gift-navy-silver {
+  --gift-lid-top: #4b6178;
+  --gift-lid-bot: #2f4154;
+  --gift-body-top: #3c5064;
+  --gift-body-bot: #22303e;
+  --gift-ribbon: #eef4fa;
+  --gift-ribbon-dark: #a6b9cc;
+}
+
+.ny-gift-cream-red {
+  --gift-lid-top: #fbf8f1;
+  --gift-lid-bot: #e3ddd0;
+  --gift-body-top: #f5efe3;
+  --gift-body-bot: #d5ccbc;
+  --gift-ribbon: #dc3538;
+  --gift-ribbon-dark: #9c1a1f;
+}
+
+/* Layered mini Christmas tree */
+.ny-tree-tier {
+  position: relative;
+  border-left: solid transparent;
+  border-right: solid transparent;
+  border-bottom: solid #1f5c3a;
+  margin-top: -12px;
+}
+
+.ny-tree-tier::after {
+  content: '';
+  position: absolute;
+  left: -18px;
+  right: -18px;
+  bottom: -2px;
+  height: 4px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(248, 252, 255, 0.85) 0%, transparent 72%);
+  pointer-events: none;
+}
+
+.ny-tree-tier-1 {
+  width: 0;
+  height: 0;
+  border-left-width: 24px;
+  border-right-width: 24px;
+  border-bottom-width: 30px;
+  border-bottom-color: #2f7d50;
+  margin-top: 0;
+}
+
+.ny-tree-tier-2 {
+  width: 0;
+  height: 0;
+  border-left-width: 34px;
+  border-right-width: 34px;
+  border-bottom-width: 36px;
+  border-bottom-color: #256b43;
+}
+
+.ny-tree-tier-3 {
+  width: 0;
+  height: 0;
+  border-left-width: 44px;
+  border-right-width: 44px;
+  border-bottom-width: 40px;
+  border-bottom-color: #1c5534;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ny-bulb,
+  .ny-bauble-wrap,
+  .ny-star-twinkle {
+    animation: none;
+  }
+}

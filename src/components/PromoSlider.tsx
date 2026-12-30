@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { SnowDrift, PineCornerSwag, GiftCluster } from './NewYearDecor';
 
 const BANNERS = [
   {
@@ -59,13 +60,18 @@ export function PromoSlider({ onSelectModel }: PromoSliderProps) {
   };
 
   return (
-    <section className="bg-white py-10 md:py-14">
+    <section className="bg-white py-10 md:py-14 overflow-x-clip">
       <div className="max-w-7xl mx-auto px-4 md:px-6">
-        <div
-          className="relative w-full overflow-hidden border border-line bg-surface group cursor-pointer"
-          onTouchStart={handleTouchStart}
-          onTouchEnd={handleTouchEnd}
-        >
+        <div className="relative">
+          <SnowDrift variant="card" />
+          <PineCornerSwag position="top-left" baubleColor="red" className="hidden sm:block" />
+          <PineCornerSwag position="top-right" baubleColor="gold" className="hidden sm:block" />
+          <GiftCluster preset="trio" withCandyCane className="hidden md:inline-flex absolute -bottom-3 right-6 z-30" />
+          <div
+            className="relative w-full overflow-hidden border border-line bg-surface group cursor-pointer"
+            onTouchStart={handleTouchStart}
+            onTouchEnd={handleTouchEnd}
+          >
           <img
             src={BANNERS[0].imageMobile}
             alt=""
@@ -135,6 +141,7 @@ export function PromoSlider({ onSelectModel }: PromoSliderProps) {
                 }`}
               />
             ))}
+          </div>
           </div>
         </div>
       </div>
