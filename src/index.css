@@ -1,0 +1,125 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@font-face {
+  font-family: 'LADA Pragmatica';
+  src: url('/fonts/lada-pragmatica.otf') format('opentype'),
+       url('/fonts/LADA_Pragmatica-Regular.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'LADA Pragmatica';
+  src: url('/fonts/LADA_Pragmatica-Italic.otf') format('opentype');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'LADA Pragmatica';
+  src: url('/fonts/LADA_Pragmatica-Bold.otf') format('opentype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'LADA Pragmatica';
+  src: url('/fonts/LADA_Pragmatica-BoldItalic.otf') format('opentype');
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'LADA Pragmatica';
+  src: url('/fonts/PragmaticaLightC.otf') format('opentype');
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'LADA Pragmatica';
+  src: url('/fonts/PragmaticaLightC-Bold.otf') format('opentype');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@layer base {
+  html {
+    font-family: 'LADA Pragmatica', 'Inter', system-ui, sans-serif;
+    scroll-behavior: smooth;
+  }
+}
+
+/* --- Стили для всех слайдеров-ползунков на сайте --- */
+/* Убираем стандартные стили */
+.range-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent; /* Убираем фон у самого инпута */
+  cursor: pointer;
+  width: 100%;
+}
+
+/* Стили для кружка-бегунка в Chrome/Safari */
+.range-thumb::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #FF7900; /* LADA Orange */
+  border: 3px solid white;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+  transition: transform 0.15s ease;
+  margin-top: -9px; /* Центрируем относительно полоски высотой 2px */
+}
+
+/* Стили для кружка-бегунка в Firefox */
+.range-thumb::-moz-range-thumb {
+  width: 14px; /* FF требует размеры без учета border */
+  height: 14px;
+  border-radius: 50%;
+  background: #FF7900;
+  border: 3px solid white;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+  transition: transform 0.15s ease;
+}
+
+.range-thumb:hover::-webkit-slider-thumb {
+  transform: scale(1.15);
+}
+.range-thumb:hover::-moz-range-thumb {
+  transform: scale(1.15);
+}
+
+/* --- Скрытие скроллбаров --- */
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* --- Анимации для ModelRange --- */
+@keyframes progress {
+  from { width: 0%; }
+  to { width: 100%; }
+}
+
+.animate-progress {
+  animation: progress 12000ms linear forwards;
+}
+
+/* Ускоритель анимаций на GPU */
+.gpu-layer {
+  will-change: transform, opacity;
+}
