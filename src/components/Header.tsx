@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Phone, MapPin, Clock, Menu, X } from 'lucide-react';
+import { Phone, Menu, X } from 'lucide-react';
 import { DEALER_PHONE_DISPLAY, DEALER_PHONE_HREF } from '../utils/phone';
 import { trackPhoneClick } from '../utils/sendLead';
 
@@ -27,83 +27,148 @@ export function Header({ isDetailPage: isDetailPageProp, onCallbackRequest, onSe
   };
 
   return (
-    <header className="bg-white sticky top-0 z-40 shadow-sm">
-      <div className="h-1.5 w-full bg-lada" />
+    <header className="bg-white sticky top-0 z-40 border-b border-line">
+      <div className="max-w-7xl mx-auto px-4 md:px-6">
+        {/* Top row */}
+        <div className="flex items-center justify-between h-[58px] md:h-[60px] gap-2 sm:gap-4">
+          <div className="flex items-center min-w-0">
+            <a
+              href="/"
+              className="flex items-center text-steel hover:text-lada transition-colors duration-150 flex-shrink-0"
+              aria-label="LADA Прагматика Парнас — на главную"
+            >
+              <svg viewBox="0 0 160 30" xmlns="http://www.w3.org/2000/svg" fill="currentColor" className="h-[18px] sm:h-[20px] md:h-[22px] w-auto flex-shrink-0">
+                <path d="M38.4038 0C19.4992 0 3.78482 5.33987 0.615206 12.3699C0.222725 13.2053 0.0176886 14.112 0.0136719 15.0299C0.017977 15.9358 0.225887 16.8299 0.622917 17.65C0.622917 17.6749 0.648624 17.6998 0.658906 17.7248C0.669189 17.7497 0.71289 17.837 0.741167 17.8918C4.19098 24.7922 19.746 30 38.4167 30C59.622 30 76.8094 23.284 76.8094 15C76.8094 6.71597 59.6091 0 38.4038 0ZM35.5581 3.176C36.9025 4.40252 36.0722 7.06997 33.5016 10.7545C30.643 14.8355 27.8975 17.0766 24.6354 17.8993L31.7253 2.46801H31.7535C33.5658 2.38823 34.792 2.48546 35.5581 3.176ZM51.6427 18.2184C51.604 18.1936 51.5722 18.1599 51.5502 18.1203C51.5282 18.0808 51.5167 18.0365 51.5167 17.9915C51.5165 17.9286 51.5385 17.8674 51.5793 17.8184C51.62 17.7694 51.6769 17.7354 51.7404 17.7223L54.9357 17.0791C54.975 17.0709 55.0114 17.0527 55.0412 17.0264C55.071 17.0002 55.0931 16.9667 55.1053 16.9295L55.6195 15.4113C55.6296 15.3794 55.6322 15.3456 55.627 15.3125C55.6218 15.2794 55.6089 15.2479 55.5894 15.2204C55.5699 15.1928 55.5442 15.1699 55.5142 15.1533C55.4842 15.1367 55.4508 15.1269 55.4164 15.1246L49.4448 14.7956C49.2407 14.786 49.0389 14.8401 48.8689 14.9501L46.4757 16.5356C46.2679 16.6715 46.1057 16.8633 46.0088 17.0874C45.912 17.3115 45.8848 17.5582 45.9307 17.7971C46.599 21.2872 45.2854 23.1843 38.3987 24.0095C29.0106 25.1313 21.8282 24.1466 19.692 23.7876L19.6226 23.7751C19.471 23.7493 19.3148 23.7733 19.1789 23.8433C19.0429 23.9133 18.9349 24.0253 18.872 24.1615L18.1933 25.6423C11.124 23.5408 6.21666 20.3548 5.03416 16.7052C5.03416 16.6927 5.03416 16.6827 5.03416 16.6728C5.00074 16.5705 4.97246 16.4658 4.94418 16.3611V16.3387C4.83134 15.8983 4.77437 15.4463 4.77452 14.9925C4.77452 8.93718 14.9697 3.82666 28.9155 2.22121H28.9644C28.9644 2.22121 21.8231 17.7796 20.6072 20.4196C20.5882 20.4616 20.5801 20.5075 20.5837 20.5533C20.5874 20.599 20.6025 20.6432 20.628 20.6819C20.6534 20.7206 20.6882 20.7526 20.7294 20.7751C20.7706 20.7977 20.8169 20.81 20.8642 20.811H21.2601C25.4503 20.9531 30.5145 21.1027 36.8434 19.5446C43.5682 17.8868 48.6453 13.1278 50.5887 9.66511C52.5604 6.15007 51.4319 3.45022 51.2134 2.52534C63.6219 4.42995 71.5601 9.22885 71.7349 14.8105C71.6901 15.9496 71.3808 17.0642 70.83 18.0713C68.501 21.9553 61.8816 25.1762 53.072 26.9063C56.5398 23.102 53.8252 19.6418 51.6427 18.2259V18.2184Z" />
+                <path d="M89.215 6.76562H85.4053V23.4484H98.9706V20.1103H89.215V6.76562Z" />
+                <path d="M108.481 6.76562L100.713 23.4484H104.721L106.176 20.2075H114.623L116.101 23.4484H120.101L112.34 6.76562H108.481ZM110.397 10.2208L113.294 16.862H107.551L110.397 10.2208Z" />
+                <path d="M130.198 6.76562H122.556V23.4484H129.532C131.102 23.4639 132.668 23.3125 134.203 22.9971C135.566 22.7086 136.823 22.0657 137.838 21.1374C139.381 19.6416 140.152 17.6315 140.152 15.107C140.152 12.5177 139.39 10.5158 137.866 9.10151C136.211 7.54425 133.655 6.76562 130.198 6.76562ZM134.522 18.8339C133.473 19.6865 131.745 20.112 129.337 20.1103H126.363V10.0713H129.779C132.007 10.0713 133.654 10.5399 134.72 11.4773C135.687 12.3299 136.17 13.5273 136.17 15.0696C136.17 16.685 135.621 17.9398 134.522 18.8339Z" />
+                <path d="M155.993 23.4484H159.998L152.234 6.76562H148.378L140.612 23.4484H144.617L146.075 20.2075H154.52L155.993 23.4484ZM150.291 10.2208L153.185 16.862H147.443L150.291 10.2208Z" />
+              </svg>
+            </a>
 
-      <div className="max-w-7xl mx-auto px-4">
-        <div className="flex items-center justify-between h-[72px] md:h-[88px]">
-          <div className="flex items-center h-full min-w-0">
-            {/* 👇 Добавили min-w-0, чтобы блок мог сжиматься */}
-            <div className="flex items-center gap-3 md:gap-0 text-onyx min-w-0">
-              <a href="/" className="flex items-center text-onyx hover:text-lada transition-colors flex-shrink-0" aria-label="LADA Прагматика Парнас — на главную">
-                <svg viewBox="0 0 160 30" xmlns="http://www.w3.org/2000/svg" fill="currentColor" className="h-6 md:h-7 w-auto flex-shrink-0">
-                  <path d="M38.4038 0C19.4992 0 3.78482 5.33987 0.615206 12.3699C0.222725 13.2053 0.0176886 14.112 0.0136719 15.0299C0.017977 15.9358 0.225887 16.8299 0.622917 17.65C0.622917 17.6749 0.648624 17.6998 0.658906 17.7248C0.669189 17.7497 0.71289 17.837 0.741167 17.8918C4.19098 24.7922 19.746 30 38.4167 30C59.622 30 76.8094 23.284 76.8094 15C76.8094 6.71597 59.6091 0 38.4038 0ZM35.5581 3.176C36.9025 4.40252 36.0722 7.06997 33.5016 10.7545C30.643 14.8355 27.8975 17.0766 24.6354 17.8993L31.7253 2.46801H31.7535C33.5658 2.38823 34.792 2.48546 35.5581 3.176ZM51.6427 18.2184C51.604 18.1936 51.5722 18.1599 51.5502 18.1203C51.5282 18.0808 51.5167 18.0365 51.5167 17.9915C51.5165 17.9286 51.5385 17.8674 51.5793 17.8184C51.62 17.7694 51.6769 17.7354 51.7404 17.7223L54.9357 17.0791C54.975 17.0709 55.0114 17.0527 55.0412 17.0264C55.071 17.0002 55.0931 16.9667 55.1053 16.9295L55.6195 15.4113C55.6296 15.3794 55.6322 15.3456 55.627 15.3125C55.6218 15.2794 55.6089 15.2479 55.5894 15.2204C55.5699 15.1928 55.5442 15.1699 55.5142 15.1533C55.4842 15.1367 55.4508 15.1269 55.4164 15.1246L49.4448 14.7956C49.2407 14.786 49.0389 14.8401 48.8689 14.9501L46.4757 16.5356C46.2679 16.6715 46.1057 16.8633 46.0088 17.0874C45.912 17.3115 45.8848 17.5582 45.9307 17.7971C46.599 21.2872 45.2854 23.1843 38.3987 24.0095C29.0106 25.1313 21.8282 24.1466 19.692 23.7876L19.6226 23.7751C19.471 23.7493 19.3148 23.7733 19.1789 23.8433C19.0429 23.9133 18.9349 24.0253 18.872 24.1615L18.1933 25.6423C11.124 23.5408 6.21666 20.3548 5.03416 16.7052C5.03416 16.6927 5.03416 16.6827 5.03416 16.6728C5.00074 16.5705 4.97246 16.4658 4.94418 16.3611V16.3387C4.83134 15.8983 4.77437 15.4463 4.77452 14.9925C4.77452 8.93718 14.9697 3.82666 28.9155 2.22121H28.9644C28.9644 2.22121 21.8231 17.7796 20.6072 20.4196C20.5882 20.4616 20.5801 20.5075 20.5837 20.5533C20.5874 20.599 20.6025 20.6432 20.628 20.6819C20.6534 20.7206 20.6882 20.7526 20.7294 20.7751C20.7706 20.7977 20.8169 20.81 20.8642 20.811H21.2601C25.4503 20.9531 30.5145 21.1027 36.8434 19.5446C43.5682 17.8868 48.6453 13.1278 50.5887 9.66511C52.5604 6.15007 51.4319 3.45022 51.2134 2.52534C63.6219 4.42995 71.5601 9.22885 71.7349 14.8105C71.6901 15.9496 71.3808 17.0642 70.83 18.0713C68.501 21.9553 61.8816 25.1762 53.072 26.9063C56.5398 23.102 53.8252 19.6418 51.6427 18.2259V18.2184Z" />
-                  <path d="M89.215 6.76562H85.4053V23.4484H98.9706V20.1103H89.215V6.76562Z" /><path d="M108.481 6.76562L100.713 23.4484H104.721L106.176 20.2075H114.623L116.101 23.4484H120.101L112.34 6.76562H108.481ZM110.397 10.2208L113.294 16.862H107.551L110.397 10.2208Z" /><path d="M130.198 6.76562H122.556V23.4484H129.532C131.102 23.4639 132.668 23.3125 134.203 22.9971C135.566 22.7086 136.823 22.0657 137.838 21.1374C139.381 19.6416 140.152 17.6315 140.152 15.107C140.152 12.5177 139.39 10.5158 137.866 9.10151C136.211 7.54425 133.655 6.76562 130.198 6.76562ZM134.522 18.8339C133.473 19.6865 131.745 20.112 129.337 20.1103H126.363V10.0713H129.779C132.007 10.0713 133.654 10.5399 134.72 11.4773C135.687 12.3299 136.17 13.5273 136.17 15.0696C136.17 16.685 135.621 17.9398 134.522 18.8339Z" /><path d="M155.993 23.4484H159.998L152.234 6.76562H148.378L140.612 23.4484H144.617L146.075 20.2075H154.52L155.993 23.4484ZM150.291 10.2208L153.185 16.862H147.443L150.291 10.2208Z" />
-                </svg>
+            <div className="w-px h-7 bg-line-strong mx-2.5 sm:mx-3 md:mx-4 flex-shrink-0" />
+
+            <div className="flex flex-col justify-center min-w-0">
+              <a
+                href="/"
+                className="text-[11px] sm:text-[12px] font-bold text-steel hover:text-lada uppercase tracking-[0.06em] leading-[1.15] sm:leading-tight sm:whitespace-nowrap transition-colors"
+              >
+                <span className="block sm:inline">Прагматика</span>{' '}
+                <span className="block sm:inline">Парнас</span>
               </a>
-              <div className="md:hidden w-px h-8 bg-gray-200" /><div className="hidden md:block w-px h-10 bg-gray-200 md:mx-4 lg:mx-6" />
-              <div className="flex flex-col justify-center flex-shrink-0 min-w-0">
-                {/* 👇 Уменьшили шрифт на мобилках до text-xs (12px), а на sm-экранах вернули text-sm */}
-                <a href="/" className="hover:text-lada transition-colors">
-                  <span className="block text-xs sm:text-sm md:text-[12px] lg:text-[13px] font-black text-onyx hover:text-lada uppercase tracking-tight leading-tight whitespace-nowrap truncate transition-colors">LADA Прагматика</span>
-                  <span className="block text-xs sm:text-sm md:text-[12px] lg:text-[13px] font-black text-onyx hover:text-lada uppercase tracking-tight leading-tight whitespace-nowrap truncate transition-colors">Парнас</span>
+              <p className="hidden sm:block text-[11px] text-subtle leading-tight whitespace-nowrap mt-0.5">
+                Официальный дилер ·{' '}
+                <a
+                  href="https://parnas.lada.ru"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-steel transition-colors"
+                >
+                  parnas.lada.ru
                 </a>
-                <p className="hidden md:block text-[11px] text-gray-500 font-medium leading-none whitespace-nowrap">Официальный дилер • <a href="https://parnas.lada.ru" target="_blank" rel="noopener noreferrer" className="hover:text-lada transition-colors">parnas.lada.ru</a></p>
-              </div>
+              </p>
             </div>
           </div>
-          <div className="hidden xl:flex items-center gap-5 pl-5 border-l border-gray-200 flex-shrink-0">
-            <div className="flex items-start gap-2.5"><MapPin size={18} className="text-gray-400 mt-0.5 flex-shrink-0" /><div className="flex flex-col whitespace-nowrap"><span className="text-sm font-bold text-onyx leading-none mb-1">СПб, ул. Меркурьева, 6 стр.1</span><span className="text-[11px] font-medium text-gray-500 leading-none">ст. м. Парнас</span></div></div>
-            <div className="flex items-start gap-2.5"><Clock size={18} className="text-gray-400 mt-0.5 flex-shrink-0" /><div className="flex flex-col whitespace-nowrap"><span className="text-sm font-bold text-onyx leading-none mb-1">Ежедневно</span><span className="text-[11px] font-medium text-gray-500 leading-none">с 09:00 до 21:00</span></div></div>
+
+          <div className="hidden lg:flex items-center gap-6 text-[13px] text-muted whitespace-nowrap flex-shrink-0">
+            <span>СПб, ул. Меркурьева, 6 стр.1</span>
+            <span className="text-line-strong" aria-hidden="true">|</span>
+            <span>Ежедневно 09:00–21:00</span>
           </div>
-          <div className="ml-auto flex items-center gap-3 lg:gap-5 flex-shrink-0">
-            <a href={DEALER_PHONE_HREF} onClick={trackPhoneClick} className="hidden sm:flex text-xl lg:text-2xl font-black text-onyx hover:text-lada transition-colors leading-none tracking-tight whitespace-nowrap">{DEALER_PHONE_DISPLAY}</a>
-            <button onClick={onCallbackRequest} className="hidden sm:flex items-center gap-2 px-5 py-3 bg-lada text-white rounded-lg hover:bg-orange-600 active:scale-95 transition-all shadow-sm group"><Phone size={15} className="group-hover:animate-pulse" /><span className="text-[11px] font-bold uppercase tracking-widest leading-none mt-0.5 whitespace-nowrap">Заказать звонок</span></button>
-            <a href={DEALER_PHONE_HREF} onClick={trackPhoneClick} aria-label="Позвонить" className="sm:hidden flex items-center justify-center w-11 h-11 rounded-full bg-lada text-white hover:bg-orange-600 transition-colors"><Phone size={20} /></a>
+
+          <div className="flex items-center gap-3 md:gap-4 flex-shrink-0">
+            <a
+              href={DEALER_PHONE_HREF}
+              onClick={trackPhoneClick}
+              className="hidden sm:inline-block text-[15px] md:text-[16px] font-bold text-steel hover:text-lada transition-colors whitespace-nowrap tabular-nums"
+            >
+              {DEALER_PHONE_DISPLAY}
+            </a>
+
+            <button
+              onClick={onCallbackRequest}
+              className="hidden sm:inline-flex items-center justify-center h-[34px] px-[18px] rounded-[17px] border border-body text-body hover:bg-body hover:text-white text-[11px] md:text-[12px] font-bold uppercase tracking-[1px] whitespace-nowrap transition-colors duration-150"
+            >
+              Заказать звонок
+            </button>
+
+            <a
+              href={DEALER_PHONE_HREF}
+              onClick={trackPhoneClick}
+              aria-label="Позвонить"
+              className="sm:hidden flex items-center justify-center w-10 h-10 rounded-full border border-body text-steel hover:bg-body hover:text-white transition-colors"
+            >
+              <Phone size={18} strokeWidth={1.75} />
+            </a>
+
             {!isDetailPage && (
-              <button onClick={() => setIsMenuOpen(!isMenuOpen)} aria-label={isMenuOpen ? 'Закрыть меню' : 'Открыть меню'} className="md:hidden flex items-center justify-center w-11 h-11 rounded-full border border-gray-200 text-onyx">
-                {isMenuOpen ? <X size={20} /> : <Menu size={20} />}
+              <button
+                onClick={() => setIsMenuOpen(!isMenuOpen)}
+                aria-label={isMenuOpen ? 'Закрыть меню' : 'Открыть меню'}
+                className="md:hidden flex items-center justify-center w-10 h-10 rounded-full border border-line-strong text-steel"
+              >
+                {isMenuOpen ? <X size={18} strokeWidth={1.75} /> : <Menu size={18} strokeWidth={1.75} />}
               </button>
             )}
           </div>
         </div>
       </div>
 
+      {/* Bottom nav row */}
       {!isDetailPage && (
-        <div className="hidden md:block border-b border-gray-200 bg-white/70 backdrop-blur-md">
-          <div className="max-w-7xl mx-auto px-4">
-            <div className="flex items-center justify-between h-12">
-              <nav className="flex items-center gap-8">
-                {NAV_LINKS.map(link => (
-                  <a key={link.href} href={link.href} className="text-sm font-semibold text-gray-600 hover:text-lada transition-colors">{link.label}</a>
+        <div className="hidden md:block border-t border-line bg-white">
+          <div className="max-w-7xl mx-auto px-4 md:px-6">
+            <div className="flex items-center justify-between h-[42px]">
+              <nav className="flex items-center gap-7 lg:gap-8">
+                {NAV_LINKS.map((link) => (
+                  <a
+                    key={link.href}
+                    href={link.href}
+                    className="text-[13px] lg:text-[14px] font-normal text-steel hover:text-lada transition-colors whitespace-nowrap"
+                  >
+                    {link.label}
+                  </a>
                 ))}
               </nav>
-              <button onClick={onServiceRequest} className="text-sm font-bold text-lada hover:text-orange-600 transition-colors">Запись на сервис</button>
+              <button
+                onClick={onServiceRequest}
+                className="text-[13px] lg:text-[14px] font-normal text-body hover:text-lada hover:underline underline-offset-4 transition-colors whitespace-nowrap"
+              >
+                Запись на сервис
+              </button>
             </div>
           </div>
         </div>
       )}
 
+      {/* Mobile menu */}
       {isMenuOpen && !isDetailPage && (
-        <div className="md:hidden absolute top-full left-0 right-0 bg-white shadow-lg z-30 animate-in fade-in-20 slide-in-from-top-4 duration-300">
+        <div className="md:hidden absolute top-full left-0 right-0 bg-white border-b border-line z-30">
           <div className="max-w-7xl mx-auto px-4 py-4">
-            <nav className="flex flex-col gap-4 mb-4">
-              {NAV_LINKS.map(link => (
-                <a key={link.href} href={link.href} onClick={() => handleMobileLinkClick(link.href)} className="text-base font-semibold text-onyx hover:text-lada transition-colors py-2">
+            <nav className="flex flex-col divide-y divide-line">
+              {NAV_LINKS.map((link) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => handleMobileLinkClick(link.href)}
+                  className="text-[15px] font-normal text-steel hover:text-lada transition-colors py-3"
+                >
                   {link.label}
                 </a>
               ))}
-            </nav>
-            <div className="border-t border-gray-100 pt-4">
               <button
                 onClick={() => {
                   onServiceRequest?.();
                   setIsMenuOpen(false);
                 }}
-                className="w-full text-left text-base font-bold text-lada hover:text-orange-600 transition-colors py-2"
+                className="w-full text-left text-[15px] font-normal text-body hover:text-lada transition-colors py-3"
               >
                 Запись на сервис
               </button>
+            </nav>
+            <div className="pt-4 mt-2 border-t border-line space-y-1 text-[13px] text-muted">
+              <p>СПб, ул. Меркурьева, 6 стр.1</p>
+              <p>Ежедневно с 09:00 до 21:00</p>
             </div>
           </div>
         </div>

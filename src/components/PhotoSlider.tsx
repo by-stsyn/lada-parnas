@@ -20,11 +20,11 @@ export function PhotoSlider({ photos, alt }: Props) {
   }
 
   return (
-    <div className="relative overflow-hidden bg-gray-100 h-52 group">
+    <div className="relative overflow-hidden bg-surface-alt h-52 group">
       <img
         src={photos[index]}
         alt={alt}
-        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
         loading="lazy"
         onError={(e) => {
           const img = e.currentTarget as HTMLImageElement;
@@ -39,22 +39,23 @@ export function PhotoSlider({ photos, alt }: Props) {
         <>
           <button
             onClick={prev}
-            className="absolute left-2 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+            aria-label="Предыдущее фото"
+            className="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center bg-white/85 hover:bg-white text-steel border border-line rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
           >
-            <ChevronLeft size={16} />
+            <ChevronLeft size={16} strokeWidth={1.5} />
           </button>
           <button
             onClick={next}
-            className="absolute right-2 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+            aria-label="Следующее фото"
+            className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center bg-white/85 hover:bg-white text-steel border border-line rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
           >
-            <ChevronRight size={16} />
+            <ChevronRight size={16} strokeWidth={1.5} />
           </button>
         </>
       )}
 
-      {/* Counter bottom-right */}
       {photos.length > 1 && (
-        <div className="absolute bottom-2 right-2 bg-black/60 text-white text-xs px-2 py-0.5 rounded-full">
+        <div className="absolute bottom-2 right-2 bg-white/90 text-steel border border-line text-[11px] tabular-nums px-2 py-0.5">
           {index + 1}/{photos.length}
         </div>
       )}

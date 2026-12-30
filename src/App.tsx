@@ -69,8 +69,8 @@ export default function App() {
 
   if (detailVin && loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <div className="text-gray-400 text-sm">Загрузка…</div>
+      <div className="min-h-screen flex items-center justify-center bg-surface">
+        <div className="text-subtle text-[14px]">Загрузка…</div>
       </div>
     );
   }

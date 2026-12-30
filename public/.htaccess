@@ -84,11 +84,9 @@ AddDefaultCharset UTF-8
     Header set Expires "0"
   </FilesMatch>
 
-  # Фид всегда отдаётся без браузерного кеша
+  # Фид кешируется короткое время с фоновым обновлением и ETag/304
   <FilesMatch "^feed\.php$">
-    Header set Cache-Control "no-store, no-cache, must-revalidate"
-    Header set Pragma "no-cache"
-    Header set Expires "0"
+    Header set Cache-Control "public, max-age=120, stale-while-revalidate=600"
   </FilesMatch>
 
   # Хешированные бандлы Vite и шрифты можно кешировать надолго

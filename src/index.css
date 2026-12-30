@@ -53,54 +53,125 @@
 
 @layer base {
   html {
-    font-family: 'LADA Pragmatica', 'Inter', system-ui, sans-serif;
+    font-family: 'LADA Pragmatica', 'Roboto', Arial, system-ui, sans-serif;
+    color: #54616c;
+    background-color: #ffffff;
     scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    font-size: 16px;
+    line-height: 1.35;
+    color: #54616c;
+    background-color: #ffffff;
+  }
+
+  *:focus-visible {
+    outline: 2px solid #e37639;
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 
-/* --- Стили для всех слайдеров-ползунков на сайте --- */
-/* Убираем стандартные стили */
+@layer components {
+  .lada-btn-primary {
+    @apply inline-flex items-center justify-center bg-lada text-white rounded-[24px] px-[22px] h-[40px] text-[12px] font-bold uppercase tracking-[1px] whitespace-nowrap transition-colors duration-150 hover:bg-lada-hover disabled:opacity-45 disabled:cursor-not-allowed;
+  }
+
+  .lada-btn-secondary {
+    @apply inline-flex items-center justify-center bg-transparent border border-body text-body rounded-[24px] px-[22px] h-[40px] text-[12px] font-bold uppercase tracking-[1px] whitespace-nowrap transition-colors duration-150 hover:bg-body hover:text-white disabled:opacity-45 disabled:cursor-not-allowed;
+  }
+
+  .lada-btn-outline-light {
+    @apply inline-flex items-center justify-center bg-white/[0.08] border border-white text-white rounded-[24px] px-[22px] h-[40px] text-[12px] font-bold uppercase tracking-[1px] whitespace-nowrap transition-colors duration-150 hover:bg-white hover:text-steel;
+  }
+
+  .lada-input {
+    @apply w-full h-[46px] bg-white border border-line-strong rounded-none px-4 text-[15px] text-steel placeholder:text-footnote transition-colors duration-150 focus:outline-none focus:border-lada;
+  }
+
+  .lada-label {
+    @apply block text-[12px] font-bold text-subtle uppercase tracking-[0.06em] mb-1.5;
+  }
+
+  .lada-eyebrow {
+    @apply text-[12px] font-bold uppercase tracking-[0.08em] text-muted;
+  }
+
+  .lada-h2 {
+    @apply text-[28px] sm:text-[32px] md:text-[36px] font-light uppercase tracking-[0.02em] leading-[1.2] text-steel;
+    text-wrap: balance;
+  }
+
+  .lada-h3 {
+    @apply text-[18px] md:text-[20px] font-bold uppercase tracking-[0.02em] leading-[1.35] text-steel;
+  }
+}
+
+/* --- Flat LADA range sliders --- */
 .range-thumb {
   -webkit-appearance: none;
   appearance: none;
-  background: transparent; /* Убираем фон у самого инпута */
+  background: transparent;
   cursor: pointer;
   width: 100%;
+  height: 24px;
+  margin: 0;
 }
 
-/* Стили для кружка-бегунка в Chrome/Safari */
+.range-thumb::-webkit-slider-runnable-track {
+  height: 2px;
+  background: transparent;
+}
+
 .range-thumb::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 20px;
-  height: 20px;
+  width: 16px;
+  height: 16px;
   border-radius: 50%;
-  background: #FF7900; /* LADA Orange */
-  border: 3px solid white;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+  background: #e37639;
+  border: 2px solid #ffffff;
+  outline: 1px solid #e37639;
   transition: transform 0.15s ease;
-  margin-top: -9px; /* Центрируем относительно полоски высотой 2px */
+  margin-top: -7px;
 }
 
-/* Стили для кружка-бегунка в Firefox */
+.range-thumb::-moz-range-track {
+  height: 2px;
+  background: transparent;
+}
+
 .range-thumb::-moz-range-thumb {
-  width: 14px; /* FF требует размеры без учета border */
+  width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: #FF7900;
-  border: 3px solid white;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+  background: #e37639;
+  border: 2px solid #ffffff;
+  outline: 1px solid #e37639;
   transition: transform 0.15s ease;
 }
 
 .range-thumb:hover::-webkit-slider-thumb {
-  transform: scale(1.15);
+  transform: scale(1.12);
 }
 .range-thumb:hover::-moz-range-thumb {
-  transform: scale(1.15);
+  transform: scale(1.12);
 }
 
-/* --- Скрытие скроллбаров --- */
+/* --- Scrollbar helpers --- */
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
 }
@@ -109,7 +180,7 @@
   scrollbar-width: none;
 }
 
-/* --- Анимации для ModelRange --- */
+/* --- ModelRange progress --- */
 @keyframes progress {
   from { width: 0%; }
   to { width: 100%; }
@@ -119,7 +190,6 @@
   animation: progress 12000ms linear forwards;
 }
 
-/* Ускоритель анимаций на GPU */
 .gpu-layer {
   will-change: transform, opacity;
 }

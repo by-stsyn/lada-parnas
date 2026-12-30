@@ -1,24 +1,28 @@
 <?php
 declare(strict_types=1);
 
-// Прокси XML-фида MaxPoster для Reg.ru (PHP 7.4+ / 8.x):
-// - скачивает фид по IPv4 с gzip-сжатием (быстрее и надёжнее на шаред-хостинге)
-// - потоково фильтрует только автомобили LADA/ВАЗ дилера «Парнас» через XMLReader
-//   (экономия памяти на сервере и уменьшение ответа с ~16 МБ до ~300 КБ / ~40 КБ gzip)
-// - кеширует результат в sys_get_temp_dir() на 5 минут с фолбэком на устаревший кеш
+// Быстрый прокси XML-фида MaxPoster для Reg.ru (PHP 7.4+ / 8.x):
+// - скачивает фид по IPv4 с gzip-сжатием
+// - потоково фильтрует только LADA/ВАЗ дилера «Парнас» с фото через XMLReader
+// - вырезает неиспользуемые теги (avito/autoru/drom/phones/address и т.д.)
+// - сохраняет готовый предсжатый .xml.gz кеш (0% CPU на повторные запросы)
+// - поддерживает ETag / 304 Not Modified и Cache-Control stale-while-revalidate
+// - защищён от stampede через non-blocking flock() и фоновое обновление через fastcgi_finish_request()
 
 $feedUrl = 'https://export.maxposter.ru/dealer-export/1983-38233.xml';
-$cacheTtl = 300; // 5 минут
+$cacheTtl = 600;        // 10 минут — свежий кеш
+$staleServeTtl = 86400; // до 24 часов можно мгновенно отдавать устаревший кеш, обновляя его в фоне
 $timeoutSec = 25;
 
 $tmpDir = rtrim(sys_get_temp_dir(), DIRECTORY_SEPARATOR);
-$cacheFile = $tmpDir . DIRECTORY_SEPARATOR . 'lada_parnas_filtered_feed.xml';
+$cacheFile = $tmpDir . DIRECTORY_SEPARATOR . 'lada_parnas_filtered_feed_v2.xml';
+$cacheGzFile = $cacheFile . '.gz';
+$lockFile = $cacheFile . '.lock';
 
 header('Content-Type: application/xml; charset=utf-8');
-header('Cache-Control: no-store, no-cache, must-revalidate');
-header('Pragma: no-cache');
 header('X-Content-Type-Options: nosniff');
 header('Vary: Accept-Encoding');
+header('Cache-Control: public, max-age=120, stale-while-revalidate=600');
 
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 if ($method !== 'GET' && $method !== 'HEAD') {
@@ -32,25 +36,99 @@ if ($method === 'HEAD') {
     exit;
 }
 
-function outputXmlPayload(string $xml): void
+function clientAcceptsGzip(): bool
 {
     $acceptEncoding = $_SERVER['HTTP_ACCEPT_ENCODING'] ?? '';
-    $canGzip = stripos($acceptEncoding, 'gzip') !== false
-        && function_exists('gzencode')
+    return stripos($acceptEncoding, 'gzip') !== false
         && !ini_get('zlib.output_compression');
+}
 
-    if ($canGzip) {
+function sendNotModifiedIfMatched(string $etag): bool
+{
+    $ifNoneMatch = $_SERVER['HTTP_IF_NONE_MATCH'] ?? '';
+    if ($ifNoneMatch === '') {
+        return false;
+    }
+    $cleanClient = trim($ifNoneMatch);
+    if ($cleanClient === $etag || $cleanClient === '*' || strpos($cleanClient, $etag) !== false) {
+        header('ETag: ' . $etag);
+        http_response_code(304);
+        return true;
+    }
+    return false;
+}
+
+function outputCachedFiles(string $xmlFile, string $gzFile, bool $allowEarlyFinish = false): bool
+{
+    if (!is_file($xmlFile)) {
+        return false;
+    }
+
+    $mtime = (int) @filemtime($xmlFile);
+    $size = (int) @filesize($xmlFile);
+    if ($size <= 0) {
+        return false;
+    }
+
+    $etag = '"' . dechex($mtime) . '-' . dechex($size) . '"';
+    if (sendNotModifiedIfMatched($etag)) {
+        if ($allowEarlyFinish && function_exists('fastcgi_finish_request')) {
+            fastcgi_finish_request();
+        }
+        return true;
+    }
+
+    header('ETag: ' . $etag);
+
+    if (clientAcceptsGzip() && is_file($gzFile) && (int) @filesize($gzFile) > 0) {
+        $gzSize = (int) @filesize($gzFile);
+        header('Content-Encoding: gzip');
+        header('Content-Length: ' . $gzSize);
+        if ($allowEarlyFinish) {
+            header('Connection: close');
+        }
+        readfile($gzFile);
+        if ($allowEarlyFinish && function_exists('fastcgi_finish_request')) {
+            fastcgi_finish_request();
+        }
+        return true;
+    }
+
+    $xml = @file_get_contents($xmlFile);
+    if (!is_string($xml) || $xml === '') {
+        return false;
+    }
+
+    outputXmlPayload($xml, $allowEarlyFinish);
+    return true;
+}
+
+function outputXmlPayload(string $xml, bool $allowEarlyFinish = false): void
+{
+    if (clientAcceptsGzip() && function_exists('gzencode')) {
         $compressed = gzencode($xml, 6);
         if (is_string($compressed)) {
             header('Content-Encoding: gzip');
             header('Content-Length: ' . strlen($compressed));
+            if ($allowEarlyFinish) {
+                header('Connection: close');
+            }
             echo $compressed;
+            if ($allowEarlyFinish && function_exists('fastcgi_finish_request')) {
+                fastcgi_finish_request();
+            }
             return;
         }
     }
 
     header('Content-Length: ' . strlen($xml));
+    if ($allowEarlyFinish) {
+        header('Connection: close');
+    }
     echo $xml;
+    if ($allowEarlyFinish && function_exists('fastcgi_finish_request')) {
+        fastcgi_finish_request();
+    }
 }
 
 function isValidFeedStart(string $filePath): bool
@@ -67,7 +145,7 @@ function isValidFeedStart(string $filePath): bool
 
 function downloadFeedToFile(string $url, string $destFile, int $timeoutSec): bool
 {
-    $userAgent = 'Mozilla/5.0 (compatible; LadaParnasFeedProxy/1.0; +https://parnas.lada.ru)';
+    $userAgent = 'Mozilla/5.0 (compatible; LadaParnasFeedProxy/2.0; +https://parnas.lada.ru)';
 
     if (function_exists('curl_init')) {
         $fp = @fopen($destFile, 'wb');
@@ -78,7 +156,7 @@ function downloadFeedToFile(string $url, string $destFile, int $timeoutSec): boo
                     CURLOPT_FILE => $fp,
                     CURLOPT_FOLLOWLOCATION => true,
                     CURLOPT_MAXREDIRS => 3,
-                    CURLOPT_CONNECTTIMEOUT => 10,
+                    CURLOPT_CONNECTTIMEOUT => 8,
                     CURLOPT_TIMEOUT => $timeoutSec,
                     CURLOPT_SSL_VERIFYPEER => true,
                     CURLOPT_SSL_VERIFYHOST => 2,
@@ -127,6 +205,41 @@ function downloadFeedToFile(string $url, string $destFile, int $timeoutSec): boo
     return false;
 }
 
+function compactVehicleXml(string $nodeXml): string
+{
+    static $keepTags = [
+        'id', 'vin', 'dealer', 'brand', 'model', 'modification', 'year', 'price',
+        'creditDiscount', 'credit_discount', 'tradeinDiscount', 'tradein_discount',
+        'insuranceDiscount', 'insurance_discount', 'bodyType', 'body_type', 'bodyConfiguration',
+        'bodyColor', 'color', 'colorHex', 'color_hex', 'driveType', 'drive', 'gear_type',
+        'gearboxType', 'gearbox', 'transmission', 'engineType', 'fuel_type', 'engineVolume', 'volume',
+        'enginePower', 'power', 'mileage', 'run', 'complectation', 'equipment',
+        'ownersCount', 'owners_number', 'vehicleCondition', 'condition', 'state',
+        'bodyDoorCount', 'doorsCount', 'doors_count', 'steeringWheel', 'wheel',
+        'ptsType', 'pts', 'description', 'comment', 'remark', 'photos',
+    ];
+
+    $parts = [];
+    foreach ($keepTags as $tag) {
+        if (preg_match('/<' . $tag . '(?:\s[^>]*)?>([\s\S]*?)<\/' . $tag . '>/i', $nodeXml, $m) === 1) {
+            $inner = $m[1];
+            if (trim($inner) === '') {
+                continue;
+            }
+            if ($tag === 'equipment' || $tag === 'photos') {
+                $inner = (string) preg_replace('/>\s+</', '><', trim($inner));
+            }
+            $parts[] = '<' . $tag . '>' . $inner . '</' . $tag . '>';
+        }
+    }
+
+    if (empty($parts)) {
+        return $nodeXml;
+    }
+
+    return '<vehicle>' . implode('', $parts) . '</vehicle>';
+}
+
 function buildFilteredFeedFile(string $rawFile, string $outFile): bool
 {
     if (!class_exists('XMLReader')) {
@@ -154,7 +267,7 @@ function buildFilteredFeedFile(string $rawFile, string $outFile): bool
                 continue;
             }
             $nodeXml = $reader->readOuterXml();
-            if ($nodeXml === '') {
+            if ($nodeXml === '' || preg_match('/<photo[\s>]/i', $nodeXml) !== 1) {
                 continue;
             }
 
@@ -173,7 +286,7 @@ function buildFilteredFeedFile(string $rawFile, string $outFile): bool
                 continue;
             }
 
-            fwrite($out, $nodeXml . "\n");
+            fwrite($out, compactVehicleXml($nodeXml) . "\n");
             $matchedCount++;
         }
 
@@ -195,21 +308,33 @@ function buildFilteredFeedFile(string $rawFile, string $outFile): bool
     return true;
 }
 
-// 1. Отдаём свежий кеш отфильтрованного фида
-if (is_file($cacheFile) && (time() - (int) @filemtime($cacheFile)) < $cacheTtl) {
-    $cached = @file_get_contents($cacheFile);
-    if (is_string($cached) && $cached !== '') {
-        outputXmlPayload($cached);
-        exit;
+function writeGzipCache(string $xml, string $gzFile, string $tmpDir, string $pid): void
+{
+    if (!function_exists('gzencode') || !is_writable($tmpDir)) {
+        return;
+    }
+    $gz = gzencode($xml, 6);
+    if (!is_string($gz) || $gz === '') {
+        return;
+    }
+    $gzTmp = $tmpDir . DIRECTORY_SEPARATOR . 'lada_parnas_gz_' . $pid . '.tmp';
+    if (@file_put_contents($gzTmp, $gz, LOCK_EX) !== false) {
+        @rename($gzTmp, $gzFile);
+    } else {
+        @unlink($gzTmp);
     }
 }
 
-// 2. Скачиваем свежий фид и фильтруем его на стороне сервера
-$pid = (string) getmypid();
-$rawTmp = $tmpDir . DIRECTORY_SEPARATOR . 'lada_parnas_raw_' . $pid . '.xml';
-$filteredTmp = $tmpDir . DIRECTORY_SEPARATOR . 'lada_parnas_filtered_' . $pid . '.xml';
+function refreshFeedCache(string $feedUrl, string $tmpDir, string $cacheFile, string $cacheGzFile, int $timeoutSec): ?string
+{
+    $pid = (string) getmypid();
+    $rawTmp = $tmpDir . DIRECTORY_SEPARATOR . 'lada_parnas_raw_' . $pid . '.xml';
+    $filteredTmp = $tmpDir . DIRECTORY_SEPARATOR . 'lada_parnas_filtered_' . $pid . '.xml';
 
-if (downloadFeedToFile($feedUrl, $rawTmp, $timeoutSec)) {
+    if (!downloadFeedToFile($feedUrl, $rawTmp, $timeoutSec)) {
+        return null;
+    }
+
     $targetFile = $rawTmp;
     if (buildFilteredFeedFile($rawTmp, $filteredTmp)) {
         $targetFile = $filteredTmp;
@@ -217,27 +342,92 @@ if (downloadFeedToFile($feedUrl, $rawTmp, $timeoutSec)) {
     }
 
     $resultXml = @file_get_contents($targetFile);
-    if (is_string($resultXml) && $resultXml !== '') {
-        if (is_writable($tmpDir)) {
-            @rename($targetFile, $cacheFile);
-        } else {
-            @unlink($targetFile);
-        }
-        outputXmlPayload($resultXml);
-        exit;
+    if (!is_string($resultXml) || $resultXml === '') {
+        @unlink($rawTmp);
+        @unlink($filteredTmp);
+        return null;
     }
 
-    @unlink($rawTmp);
-    @unlink($filteredTmp);
+    if (is_writable($tmpDir)) {
+        @rename($targetFile, $cacheFile);
+        writeGzipCache($resultXml, $cacheGzFile, $tmpDir, $pid);
+    } else {
+        @unlink($targetFile);
+    }
+
+    return $resultXml;
 }
 
-// 3. Фолбэк на устаревший кеш, если MaxPoster временно недоступен
-if (is_file($cacheFile)) {
-    $stale = @file_get_contents($cacheFile);
-    if (is_string($stale) && $stale !== '') {
-        outputXmlPayload($stale);
+// 1. Свежий кеш — отдаём мгновенно (предсжатый .gz или 304 по ETag)
+$cacheExists = is_file($cacheFile);
+$cacheAge = $cacheExists ? (time() - (int) @filemtime($cacheFile)) : PHP_INT_MAX;
+
+if ($cacheExists && $cacheAge < $cacheTtl) {
+    if (outputCachedFiles($cacheFile, $cacheGzFile, false)) {
         exit;
     }
+}
+
+// 2. Если кеш устарел, но ещё пригоден — пытаемся захватить non-blocking lock
+$lockFp = is_writable($tmpDir) ? @fopen($lockFile, 'cb') : false;
+$gotLock = $lockFp !== false && flock($lockFp, LOCK_EX | LOCK_NB);
+
+if ($cacheExists && $cacheAge < $staleServeTtl) {
+    $isFpm = function_exists('fastcgi_finish_request');
+    // Под PHP-FPM отдаём устаревший кеш мгновенно и обновляем в фоне.
+    // Под mod_php (без FPM) конкурентные запросы тоже получают устаревший кеш мгновенно,
+    // а единственный процесс с lock обновляет его (раз в $cacheTtl секунд).
+    if ($isFpm || !$gotLock) {
+        $canBgRefresh = $gotLock && $isFpm;
+        if (outputCachedFiles($cacheFile, $cacheGzFile, $canBgRefresh)) {
+            if ($canBgRefresh) {
+                @ignore_user_abort(true);
+                @set_time_limit(60);
+                refreshFeedCache($feedUrl, $tmpDir, $cacheFile, $cacheGzFile, $timeoutSec);
+            }
+            if ($lockFp !== false) {
+                if ($gotLock) {
+                    flock($lockFp, LOCK_UN);
+                }
+                fclose($lockFp);
+            }
+            exit;
+        }
+    }
+}
+
+// 3. Холодный старт (кеша ещё нет) или не-FPM: ждём lock, чтобы не плодить параллельные загрузки
+if ($lockFp !== false && !$gotLock) {
+    flock($lockFp, LOCK_EX);
+    $gotLock = true;
+    // Возможно, соседний процесс уже обновил кеш
+    if (is_file($cacheFile) && (time() - (int) @filemtime($cacheFile)) < $cacheTtl) {
+        outputCachedFiles($cacheFile, $cacheGzFile, false);
+        flock($lockFp, LOCK_UN);
+        fclose($lockFp);
+        exit;
+    }
+}
+
+$freshXml = refreshFeedCache($feedUrl, $tmpDir, $cacheFile, $cacheGzFile, $timeoutSec);
+
+if ($lockFp !== false) {
+    if ($gotLock) {
+        flock($lockFp, LOCK_UN);
+    }
+    fclose($lockFp);
+}
+
+if (is_string($freshXml) && $freshXml !== '') {
+    $mtime = is_file($cacheFile) ? (int) @filemtime($cacheFile) : time();
+    header('ETag: "' . dechex($mtime) . '-' . dechex(strlen($freshXml)) . '"');
+    outputXmlPayload($freshXml, false);
+    exit;
+}
+
+// 4. Фолбэк на устаревший кеш, если MaxPoster временно недоступен
+if (is_file($cacheFile) && outputCachedFiles($cacheFile, $cacheGzFile, false)) {
+    exit;
 }
 
 http_response_code(502);

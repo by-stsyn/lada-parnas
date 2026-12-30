@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { MapPin, Phone, Mail, Clock, Navigation } from 'lucide-react';
+import { MapPin, Navigation } from 'lucide-react';
 import { DEALER_PHONE_DISPLAY, DEALER_PHONE_HREF } from '../utils/phone';
 import { trackPhoneClick } from '../utils/sendLead';
 
@@ -122,16 +122,16 @@ export function Contacts() {
           {
             hintContent: 'LADA Прагматика Парнас',
             balloonContentHeader:
-              '<strong style="font-size:14px;color:#111827;">LADA Прагматика Парнас</strong>',
+              '<strong style="font-size:14px;color:#4c5865;text-transform:uppercase;">LADA Прагматика Парнас</strong>',
             balloonContentBody: [
-              '<div style="font-size:13px;line-height:1.5;color:#374151;margin-top:4px;">',
+              '<div style="font-size:13px;line-height:1.5;color:#54616c;margin-top:4px;">',
               'СПб, ул. Меркурьева, 6 стр.1<br/>',
               'Ежедневно с 09:00 до 21:00<br/>',
-              `<a href="${DEALER_PHONE_HREF}" style="color:#FF7900;font-weight:700;text-decoration:none;">${DEALER_PHONE_DISPLAY}</a>`,
+              `<a href="${DEALER_PHONE_HREF}" style="color:#e37639;font-weight:700;text-decoration:none;">${DEALER_PHONE_DISPLAY}</a>`,
               '</div>',
               '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">',
-              `<a href="${YANDEX_MAPS_LINK}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:6px 10px;background:#FF7900;color:#fff;border-radius:8px;font-size:12px;font-weight:700;text-decoration:none;">Маршрут</a>`,
-              `<a href="${YANDEX_TAXI_LINK}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:6px 10px;background:#FFCC00;color:#111827;border-radius:8px;font-size:12px;font-weight:700;text-decoration:none;">Вызвать такси</a>`,
+              `<a href="${YANDEX_MAPS_LINK}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:6px 14px;background:#e37639;color:#fff;border-radius:17px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;text-decoration:none;">Маршрут</a>`,
+              `<a href="${YANDEX_TAXI_LINK}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:6px 14px;border:1px solid #54616c;color:#4c5865;border-radius:17px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;text-decoration:none;">Такси</a>`,
               '</div>',
             ].join(''),
           },
@@ -155,126 +155,103 @@ export function Contacts() {
   }, []);
 
   return (
-    <section id="contacts" className="bg-white py-16 md:py-24">
-      <div className="max-w-7xl mx-auto px-4">
-
-        {/* Заголовок */}
-        <div className="mb-10 md:mb-12">
-          <p className="text-lada text-[11px] font-bold uppercase tracking-[0.2em] mb-3">Свяжитесь с нами</p>
-          <h2 className="text-3xl md:text-5xl font-black text-onyx uppercase tracking-tight leading-none">
-            Контакты и адрес
-          </h2>
+    <section id="contacts" className="bg-surface border-t border-line py-16 md:py-20 scroll-mt-[104px]">
+      <div className="max-w-7xl mx-auto px-4 md:px-6">
+        <div className="mb-10">
+          <p className="lada-eyebrow mb-2">Свяжитесь с нами</p>
+          <h2 className="lada-h2">Контакты и адрес</h2>
         </div>
 
-        {/* Главная карточка контактов */}
-        <div className="bg-white rounded-3xl shadow-xl shadow-gray-200/50 border border-gray-100 overflow-hidden flex flex-col lg:grid lg:grid-cols-2 min-h-[500px]">
-
-          {/* Левая часть - Информация */}
-          <div className="p-8 md:p-12 flex flex-col justify-between relative">
+        <div className="bg-white border border-line grid grid-cols-1 lg:grid-cols-2 min-h-[460px]">
+          {/* Left info */}
+          <div className="p-8 md:p-10 flex flex-col justify-between">
             <div>
-              <div className="mb-10">
-                <h3 className="text-2xl md:text-3xl font-black text-onyx uppercase tracking-tight mb-2">LADA Прагматика Парнас</h3>
-                <p className="text-gray-500 font-medium">Официальный дилер LADA в Санкт-Петербурге</p>
+              <div className="mb-8 pb-6 border-b border-line">
+                <h3 className="lada-h3 mb-1">LADA Прагматика Парнас</h3>
+                <p className="text-[14px] text-muted">Официальный дилер LADA в Санкт-Петербурге</p>
               </div>
 
-              <div className="space-y-6">
-
-                {/* Телефон - Акцентный блок */}
-                <div className="flex items-start gap-5">
-                  <div className="w-12 h-12 rounded-2xl bg-lada/10 flex items-center justify-center flex-shrink-0 mt-1">
-                    <Phone size={24} className="text-lada" />
-                  </div>
-                  <div className="flex flex-col">
-                    <span className="text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-1.5">Отдел продаж</span>
-                    <a href={DEALER_PHONE_HREF} onClick={trackPhoneClick} className="text-2xl md:text-3xl font-black text-onyx hover:text-lada transition-colors tracking-tight leading-none">
-                      {DEALER_PHONE_DISPLAY}
-                    </a>
-                    <div className="flex items-center gap-2 mt-3 text-sm text-gray-600 font-medium">
-                      <Clock size={16} className="text-lada" />
-                      <span>Ежедневно с 09:00 до 21:00</span>
-                    </div>
-                  </div>
+              <div className="divide-y divide-line">
+                <div className="pb-5">
+                  <p className="lada-label mb-1">Отдел продаж</p>
+                  <a
+                    href={DEALER_PHONE_HREF}
+                    onClick={trackPhoneClick}
+                    className="text-[22px] md:text-[26px] font-bold text-steel hover:text-lada transition-colors tabular-nums leading-tight block"
+                  >
+                    {DEALER_PHONE_DISPLAY}
+                  </a>
+                  <p className="text-[14px] text-muted mt-1">Ежедневно с 09:00 до 21:00</p>
                 </div>
 
-                <div className="h-px w-full bg-gray-100 my-4" />
-
-                {/* Адрес */}
-                <div className="flex items-start gap-5">
-                  <div className="w-10 h-10 rounded-xl bg-gray-50 border border-gray-100 flex items-center justify-center flex-shrink-0 mt-0.5">
-                    <MapPin size={20} className="text-gray-400" />
-                  </div>
-                  <div className="flex flex-col">
-                    <span className="text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-1.5">Ждем вас в гости</span>
-                    <a href={YANDEX_MAPS_LINK} target="_blank" rel="noreferrer" className="text-base font-bold text-onyx hover:text-lada transition-colors leading-tight">
-                      СПб, ул. Меркурьева, 6 стр.1
-                    </a>
-                    <span className="text-sm text-gray-500 font-medium mt-1">ст. м. Парнас</span>
-                  </div>
+                <div className="py-5">
+                  <p className="lada-label mb-1">Адрес</p>
+                  <a
+                    href={YANDEX_MAPS_LINK}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-[16px] text-steel hover:text-lada transition-colors leading-snug block"
+                  >
+                    СПб, ул. Меркурьева, 6 стр.1
+                  </a>
+                  <p className="text-[14px] text-muted mt-0.5">ст. м. Парнас</p>
                 </div>
 
-                {/* Email */}
-                <div className="flex items-start gap-5">
-                  <div className="w-10 h-10 rounded-xl bg-gray-50 border border-gray-100 flex items-center justify-center flex-shrink-0 mt-0.5">
-                    <Mail size={20} className="text-gray-400" />
-                  </div>
-                  <div className="flex flex-col">
-                    <span className="text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-1.5">Для писем</span>
-                    <a href="mailto:call@lada-parnas.ru" className="text-base font-bold text-onyx hover:text-lada transition-colors">
-                      call@lada-parnas.ru
-                    </a>
-                  </div>
+                <div className="pt-5">
+                  <p className="lada-label mb-1">Электронная почта</p>
+                  <a
+                    href="mailto:call@lada-parnas.ru"
+                    className="text-[16px] text-steel hover:text-lada transition-colors"
+                  >
+                    call@lada-parnas.ru
+                  </a>
                 </div>
-
               </div>
             </div>
 
-            {/* Кнопки действий */}
-            <div className="mt-10 pt-4 flex flex-col sm:flex-row gap-3">
+            <div className="mt-8 pt-6 border-t border-line flex flex-col sm:flex-row gap-3">
               <a
                 href={DEALER_PHONE_HREF}
                 onClick={trackPhoneClick}
-                className="flex-1 flex items-center justify-center gap-2 bg-lada text-white px-6 py-4 rounded-xl font-bold text-sm uppercase tracking-widest hover:bg-orange-600 active:scale-95 transition-all shadow-md shadow-lada/20"
+                className="lada-btn-primary flex-1"
               >
-                <Phone size={18} />
                 Позвонить
               </a>
               <a
                 href={YANDEX_MAPS_LINK}
                 target="_blank"
                 rel="noreferrer"
-                className="flex-1 flex items-center justify-center gap-2 bg-gray-50 border border-gray-200 text-onyx px-6 py-4 rounded-xl font-bold text-sm uppercase tracking-widest hover:bg-white hover:border-gray-300 active:scale-95 transition-all"
+                className="lada-btn-secondary flex-1"
               >
-                <Navigation size={18} className="text-gray-400" />
                 Маршрут
               </a>
             </div>
           </div>
 
-          {/* Правая часть - Карта (Yandex Maps JS API 2.1 без рекламных баннеров виджета) */}
-          <div className="relative min-h-[350px] lg:min-h-full bg-gray-100 border-t lg:border-t-0 lg:border-l border-gray-100">
+          {/* Right map (Yandex Maps JS API 2.1 without widget ad banners) */}
+          <div className="relative min-h-[340px] lg:min-h-full bg-surface-alt border-t lg:border-t-0 lg:border-l border-line">
             <div
               ref={mapContainerRef}
               className="absolute inset-0 w-full h-full"
-              aria-label="Прагматика LADA Парнас на карте"
+              aria-label="LADA Прагматика Парнас на карте"
             />
             {mapError && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-gray-50">
-                <MapPin size={32} className="text-lada mb-3" />
-                <p className="text-sm font-bold text-onyx mb-1">Не удалось загрузить карту</p>
-                <p className="text-xs text-gray-500 mb-4">СПб, ул. Меркурьева, 6 стр.1</p>
+              <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-surface">
+                <MapPin size={28} strokeWidth={1.5} className="text-lada mb-3" />
+                <p className="text-[15px] font-bold text-steel mb-1">Не удалось загрузить карту</p>
+                <p className="text-[13px] text-muted mb-5">СПб, ул. Меркурьева, 6 стр.1</p>
                 <a
                   href={YANDEX_MAPS_LINK}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-2 bg-lada text-white px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider hover:bg-orange-600 transition-colors"
+                  className="lada-btn-primary gap-2"
                 >
-                  <Navigation size={14} />
+                  <Navigation size={14} strokeWidth={1.5} />
                   Открыть в Яндекс Картах
                 </a>
               </div>
             )}
           </div>
-
         </div>
       </div>
     </section>

@@ -1,21 +1,20 @@
 import { useState } from 'react';
-import { BadgeCheck, Zap, ShieldCheck, Check } from 'lucide-react';
 import { sendLead } from '../utils/sendLead';
 import { formatRuPhone, isPhoneComplete } from '../utils/phone';
 
 const PERKS = [
   {
-    icon: BadgeCheck,
+    num: '01',
     title: 'Выгодная оценка',
     desc: 'Оцениваем по рыночной стоимости — без занижения цены.',
   },
   {
-    icon: Zap,
+    num: '02',
     title: 'Быстрое оформление',
     desc: 'Весь процесс обмена займёт не более 2 часов.',
   },
   {
-    icon: ShieldCheck,
+    num: '03',
     title: 'Никаких скрытых платежей',
     desc: 'Прозрачная сделка — вы знаете каждую цифру заранее.',
   },
@@ -68,126 +67,119 @@ export function TradeIn() {
   }
 
   return (
-    <section id="tradein" className="bg-gray-50 py-16 md:py-20">
-      <div className="max-w-7xl mx-auto px-4">
-        {/* Heading */}
+    <section id="tradein" className="bg-surface border-t border-line py-16 md:py-20 scroll-mt-[104px]">
+      <div className="max-w-7xl mx-auto px-4 md:px-6">
         <div className="mb-10">
-          <p className="text-lada text-xs font-bold uppercase tracking-[0.2em] mb-2">Выгодный обмен</p>
-          <h2 className="text-2xl md:text-4xl font-black text-onyx uppercase tracking-tight mb-2">
-            Трейд-ин: обменяйте<br className="hidden md:block" /> свой автомобиль
-          </h2>
-          <p className="text-gray-500 text-base max-w-lg">
+          <p className="lada-eyebrow mb-2">Выгодный обмен</p>
+          <h2 className="lada-h2 mb-3">Трейд-ин: обменяйте свой автомобиль</h2>
+          <p className="text-[16px] text-body max-w-xl">
             Сдайте ваш старый автомобиль и получите скидку на новую LADA прямо сегодня
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {/* Left — dark perks card */}
-          <div className="bg-onyx rounded-2xl p-8 md:p-10 flex flex-col justify-between">
+        <div className="grid grid-cols-1 md:grid-cols-2 border border-line bg-white">
+          {/* Left perks panel */}
+          <div className="bg-surface-contrast p-8 md:p-10 flex flex-col justify-between border-b md:border-b-0 md:border-r border-line">
             <div>
-              <h3 className="text-white font-black text-xl md:text-2xl mb-2">
-                Почему трейд-ин<br />в Прагматика LADA?
-              </h3>
-              <p className="text-gray-400 text-sm mb-8 leading-relaxed">
+              <h3 className="lada-h3 mb-2">Почему трейд-ин в LADA Прагматика?</h3>
+              <p className="text-[15px] text-body mb-8 leading-relaxed">
                 Мы принимаем автомобили любых марок, в любом состоянии. Оценка — бесплатно и без обязательств.
               </p>
 
-              <div className="space-y-6">
-                {PERKS.map(({ icon: Icon, title, desc }) => (
-                  <div key={title} className="flex gap-4 items-start">
-                    <div className="w-10 h-10 rounded-full bg-lada flex items-center justify-center flex-shrink-0 mt-0.5">
-                      <Icon size={18} className="text-white" />
-                    </div>
+              <div className="border-t border-line-strong divide-y divide-line-strong">
+                {PERKS.map(({ num, title, desc }) => (
+                  <div key={title} className="flex gap-5 items-baseline py-5">
+                    <span className="text-[13px] font-bold text-lada tabular-nums flex-shrink-0">
+                      {num}
+                    </span>
                     <div>
-                      <p className="text-white font-bold text-sm mb-0.5">{title}</p>
-                      <p className="text-gray-400 text-sm leading-relaxed">{desc}</p>
+                      <p className="text-[15px] font-bold text-steel uppercase tracking-[0.02em] mb-1">
+                        {title}
+                      </p>
+                      <p className="text-[14px] text-body leading-relaxed">{desc}</p>
                     </div>
                   </div>
                 ))}
               </div>
             </div>
 
-            <div className="mt-10 pt-8 border-t border-white/10">
-              <p className="text-gray-500 text-xs">
+            <div className="mt-8 pt-6 border-t border-line-strong">
+              <p className="text-[12px] text-muted leading-relaxed">
                 Принимаем авто с пробегом и без ПТС, кредитные и в лизинге. Уточняйте у менеджера.
               </p>
             </div>
           </div>
 
-          {/* Right — form card */}
-          <div className="bg-white rounded-2xl shadow-sm p-8 md:p-10">
-            <h3 className="text-onyx font-black text-xl mb-1">
-              Узнайте стоимость вашего авто
-            </h3>
-            <p className="text-gray-500 text-sm mb-6">
+          {/* Right form panel */}
+          <div className="bg-white p-8 md:p-10">
+            <h3 className="lada-h3 mb-1.5">Узнайте стоимость вашего авто</h3>
+            <p className="text-[14px] text-muted mb-6">
               Заполните форму — менеджер оценит автомобиль и перезвонит в течение 15 минут
             </p>
 
             {done ? (
-              <div className="py-12 text-center flex flex-col items-center justify-center">
-                <div className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mb-4">
-                  <Check size={32} className="text-green-600" />
-                </div>
-                <h3 className="text-xl font-black text-onyx mb-2">Заявка принята!</h3>
-                <p className="text-gray-500 text-sm">
+              <div className="py-12 text-center bg-surface border border-line px-6">
+                <p className="lada-eyebrow text-lada mb-2">Готово</p>
+                <h3 className="text-[20px] font-bold uppercase text-steel mb-2">Заявка принята</h3>
+                <p className="text-[14px] text-muted">
                   Менеджер-оценщик свяжется с вами в течение 15 минут.
                 </p>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="space-y-3">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-[11px] font-semibold text-gray-400 uppercase tracking-wide mb-1">Имя</label>
+                    <label className="lada-label">Имя</label>
                     <input
                       type="text"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       required
                       placeholder="Иван"
-                      className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm text-onyx focus:outline-none focus:ring-2 focus:ring-lada"
+                      className="lada-input"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-semibold text-gray-400 uppercase tracking-wide mb-1">Телефон</label>
+                    <label className="lada-label">Телефон</label>
                     <input
                       type="tel"
                       value={phone}
                       onChange={(e) => setPhone(formatRuPhone(e.target.value))}
                       required
                       placeholder="+7 (___) ___-__-__"
-                      className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm text-onyx focus:outline-none focus:ring-2 focus:ring-lada"
+                      className="lada-input"
                     />
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-[11px] font-semibold text-gray-400 uppercase tracking-wide mb-1">Марка</label>
+                    <label className="lada-label">Марка</label>
                     <input
                       type="text"
                       value={brand}
                       onChange={(e) => setBrand(e.target.value)}
                       required
                       placeholder="Toyota"
-                      className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm text-onyx focus:outline-none focus:ring-2 focus:ring-lada"
+                      className="lada-input"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-semibold text-gray-400 uppercase tracking-wide mb-1">Модель</label>
+                    <label className="lada-label">Модель</label>
                     <input
                       type="text"
                       value={model}
                       onChange={(e) => setModel(e.target.value)}
                       required
                       placeholder="Camry"
-                      className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm text-onyx focus:outline-none focus:ring-2 focus:ring-lada"
+                      className="lada-input"
                     />
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-[11px] font-semibold text-gray-400 uppercase tracking-wide mb-1">Год выпуска</label>
+                    <label className="lada-label">Год выпуска</label>
                     <input
                       type="number"
                       value={year}
@@ -196,11 +188,11 @@ export function TradeIn() {
                       min={1990}
                       max={new Date().getFullYear()}
                       placeholder="2020"
-                      className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm text-onyx focus:outline-none focus:ring-2 focus:ring-lada"
+                      className="lada-input"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-semibold text-gray-400 uppercase tracking-wide mb-1">Пробег (км)</label>
+                    <label className="lada-label">Пробег (км)</label>
                     <input
                       type="number"
                       value={mileage}
@@ -208,7 +200,7 @@ export function TradeIn() {
                       required
                       min={0}
                       placeholder="85 000"
-                      className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm text-onyx focus:outline-none focus:ring-2 focus:ring-lada"
+                      className="lada-input"
                     />
                   </div>
                 </div>
@@ -220,13 +212,21 @@ export function TradeIn() {
                     onChange={(e) => setConsent(e.target.checked)}
                     className="accent-lada w-4 h-4 mt-0.5 flex-shrink-0 cursor-pointer"
                   />
-<span className="text-xs text-gray-500 leading-relaxed">
-  Я даю согласие на <a href="/docs/privacy-policy.pdf" target="_blank" rel="noopener noreferrer" className="text-lada hover:underline">обработку персональных данных</a>
-</span>
+                  <span className="text-[12px] text-subtle leading-relaxed">
+                    Я даю согласие на{' '}
+                    <a
+                      href="/docs/privacy-policy.pdf"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-steel underline underline-offset-2 hover:text-lada"
+                    >
+                      обработку персональных данных
+                    </a>
+                  </span>
                 </label>
 
                 {error && (
-                  <p className="text-xs text-red-600 bg-red-50 border border-red-100 rounded-xl px-3 py-2">
+                  <p className="text-[12px] text-lada bg-lada-tint border border-lada px-3 py-2">
                     {error}
                   </p>
                 )}
@@ -234,7 +234,7 @@ export function TradeIn() {
                 <button
                   type="submit"
                   disabled={!consent || loading || !isPhoneComplete(phone)}
-                  className="w-full bg-onyx text-white py-3.5 rounded-full font-bold text-sm hover:bg-black active:scale-95 transition-all disabled:opacity-40 disabled:cursor-not-allowed uppercase tracking-wide mt-1 shadow-sm"
+                  className="lada-btn-primary w-full mt-1"
                 >
                   {loading ? 'Отправка...' : 'Оценить автомобиль'}
                 </button>

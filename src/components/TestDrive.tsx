@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight, Clock, MapPin, Star, ChevronDown, Check, Calendar } from 'lucide-react';
+import { ChevronDown, Calendar } from 'lucide-react';
 import { sendLead } from '../utils/sendLead';
 import { formatRuPhone, isPhoneComplete } from '../utils/phone';
 
@@ -7,17 +7,14 @@ const MODELS = ['Aura', 'Granta', 'Iskra', 'Largus', 'Niva Legend', 'Niva Travel
 
 const HIGHLIGHTS = [
   {
-    icon: Clock,
     title: '60 минут',
     desc: 'Полноценный тест-драйв по городскому и загородному маршруту',
   },
   {
-    icon: MapPin,
     title: 'Парнас',
     desc: 'Тест-драйв прямо от нашего дилерского центра, удобная локация',
   },
   {
-    icon: Star,
     title: 'Без обязательств',
     desc: 'Никакого давления. Только честное знакомство с автомобилем',
   },
@@ -52,7 +49,6 @@ export function TestDrive() {
 
   const upcomingDates = generateUpcomingDates();
   const generatedDateStrs = upcomingDates.map(formatDate);
-
   const isCustomDateSelected = date !== '' && !generatedDateStrs.includes(date);
 
   let customDateObj = null;
@@ -90,13 +86,10 @@ export function TestDrive() {
 
     setDone(true);
   }
+
   return (
-    <section id="testdrive" className="relative bg-onyx overflow-hidden py-16 md:py-24">
-      {/* Добавляем CSS-магию для 100% открытия календаря везде */}
+    <section id="testdrive" className="bg-white border-t border-line py-16 md:py-20 scroll-mt-[104px]">
       <style>{`
-        .hide-scrollbar::-webkit-scrollbar { display: none; }
-        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        
         .native-date-picker {
           position: absolute;
           inset: 0;
@@ -117,52 +110,48 @@ export function TestDrive() {
         }
       `}</style>
 
-      <div className="absolute inset-0 opacity-[0.04]" style={{
-        backgroundImage: 'repeating-linear-gradient(45deg, #fff 0, #fff 1px, transparent 0, transparent 50%)',
-        backgroundSize: '20px 20px',
-      }} />
-      <div className="absolute -top-32 -right-32 w-[500px] h-[500px] rounded-full bg-lada/10 blur-[120px] pointer-events-none" />
-      <div className="absolute -bottom-20 -left-20 w-[300px] h-[300px] rounded-full bg-lada/5 blur-[80px] pointer-events-none" />
-
-      <div className="relative max-w-7xl mx-auto px-4">
-        <div className="mb-12 md:mb-16">
-          <p className="text-lada text-xs font-bold uppercase tracking-[0.25em] mb-3">Бесплатно и без записи</p>
-          <h2 className="text-3xl md:text-5xl font-black text-white uppercase tracking-tight leading-none mb-4">
-            Тест-драйв<br />
-            <span className="text-lada">LADA</span> в Прагматика Парнас
-          </h2>
-          <p className="text-gray-400 text-base md:text-lg max-w-xl leading-relaxed">
+      <div className="max-w-7xl mx-auto px-4 md:px-6">
+        <div className="mb-10 md:mb-12">
+          <p className="lada-eyebrow mb-2">Бесплатно и без записи</p>
+          <h2 className="lada-h2 mb-3">Тест-драйв LADA в Прагматика Парнас</h2>
+          <p className="text-[16px] text-body max-w-2xl leading-relaxed">
             Почувствуйте автомобиль вживую — до покупки. Реальная дорога, ваш темп, никакого давления.
           </p>
         </div>
 
         <div className="grid lg:grid-cols-5 gap-8 items-start">
           <div className="lg:col-span-3 flex flex-col gap-6">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              {HIGHLIGHTS.map(({ icon: Icon, title, desc }) => (
-                <div key={title} className="group bg-white/5 hover:bg-white/8 border border-white/10 rounded-2xl p-5 transition-all duration-300 hover:border-lada/30">
-                  <div className="w-10 h-10 rounded-xl bg-lada/15 flex items-center justify-center mb-4 group-hover:bg-lada/25 transition-colors">
-                    <Icon size={18} className="text-lada" />
-                  </div>
-                  <p className="text-white font-bold text-base mb-1.5">{title}</p>
-                  <p className="text-gray-500 text-xs leading-relaxed">{desc}</p>
+            <div className="grid grid-cols-1 sm:grid-cols-3 border-t border-b border-line divide-y sm:divide-y-0 sm:divide-x divide-line">
+              {HIGHLIGHTS.map(({ title, desc }) => (
+                <div key={title} className="py-5 sm:px-5 first:sm:pl-0 last:sm:pr-0">
+                  <p className="text-[16px] font-bold uppercase tracking-[0.02em] text-steel mb-1.5">
+                    {title}
+                  </p>
+                  <p className="text-[14px] text-muted leading-relaxed">{desc}</p>
                 </div>
               ))}
             </div>
 
-            <div className="relative rounded-2xl overflow-hidden h-52 md:h-64 bg-gray-900">
+            <div className="relative overflow-hidden h-56 md:h-72 border border-line bg-[#262626]">
               <img
                 src="/banner-iskra.png"
                 alt="LADA тест-драйв"
-                className="w-full h-full object-cover opacity-60"
+                className="w-full h-full object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-r from-onyx/80 via-transparent to-transparent" />
+              <div
+                className="absolute inset-0"
+                style={{
+                  background:
+                    'linear-gradient(90deg, rgba(22, 25, 29, 0.72) 0%, rgba(22, 25, 29, 0.25) 65%, rgba(22, 25, 29, 0.08) 100%)',
+                }}
+              />
               <div className="absolute inset-0 flex items-end p-6 md:p-8">
                 <div>
-                  <p className="text-lada text-xs font-bold uppercase tracking-widest mb-1">Автопарк дилера</p>
-                  <p className="text-white font-black text-xl md:text-2xl leading-tight">
-                    {MODELS.length} моделей LADA<br />
-                    <span className="font-normal text-gray-300 text-base">готовы к тест-драйву</span>
+                  <p className="text-[12px] font-bold uppercase tracking-[0.08em] text-white/80 mb-1">
+                    Автопарк дилера
+                  </p>
+                  <p className="text-[22px] md:text-[26px] font-light uppercase text-white leading-tight">
+                    {MODELS.length} моделей LADA готовы к тест-драйву
                   </p>
                 </div>
               </div>
@@ -170,186 +159,182 @@ export function TestDrive() {
           </div>
 
           <div className="lg:col-span-2">
-            <div className="bg-white rounded-2xl overflow-hidden shadow-2xl">
-              <div className="bg-lada px-6 py-5">
-                <h3 className="text-white font-black text-xl tracking-tight">Записаться на тест-драйв</h3>
-                <p className="text-orange-100 text-sm mt-1">Менеджер подтвердит время в течение 15 минут</p>
+            <div className="bg-surface border border-line p-6 md:p-8">
+              <div className="mb-6 pb-4 border-b border-line-strong">
+                <h3 className="lada-h3">Записаться на тест-драйв</h3>
+                <p className="text-[14px] text-muted mt-1">
+                  Менеджер подтвердит время в течение 15 минут
+                </p>
               </div>
 
-              <div className="px-6 py-6">
-                {done ? (
-                  <div className="py-10 text-center">
-                    <div className="w-14 h-14 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-4">
-                      <Check size={32} className="text-green-600" />
-                    </div>
-                    <p className="text-xl font-black text-onyx mb-2">Заявка принята!</p>
-                    <p className="text-gray-500 text-sm leading-relaxed">
-                      Мы свяжемся с вами в ближайшее время для подтверждения.
-                    </p>
+              {done ? (
+                <div className="py-10 text-center">
+                  <p className="lada-eyebrow text-lada mb-2">Готово</p>
+                  <p className="text-[20px] font-bold uppercase text-steel mb-2">Заявка принята</p>
+                  <p className="text-[14px] text-muted leading-relaxed">
+                    Мы свяжемся с вами в ближайшее время для подтверждения.
+                  </p>
+                </div>
+              ) : (
+                <form onSubmit={handleSubmit} className="space-y-4">
+                  <div>
+                    <label className="lada-label">Ваше имя</label>
+                    <input
+                      type="text"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      required
+                      placeholder="Иван Иванов"
+                      className="lada-input"
+                    />
                   </div>
-                ) : (
-                  <form onSubmit={handleSubmit} className="space-y-4">
-                    <div className="grid grid-cols-1 gap-4">
-                      <div>
-                        <label className="block text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-1.5">
-                          Ваше имя
-                        </label>
-                        <input
-                          type="text"
-                          value={name}
-                          onChange={(e) => setName(e.target.value)}
-                          required
-                          placeholder="Иван Иванов"
-                          className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm text-onyx placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-lada focus:border-transparent transition-shadow"
-                        />
-                      </div>
 
-                      <div>
-                        <label className="block text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-1.5">
-                          Телефон
-                        </label>
-                        <input
-                          type="tel"
-                          value={phone}
-                          onChange={(e) => setPhone(formatRuPhone(e.target.value))}
-                          required
-                          placeholder="+7 (___) ___-__-__"
-                          className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm text-onyx placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-lada focus:border-transparent transition-shadow"
-                        />
-                      </div>
+                  <div>
+                    <label className="lada-label">Телефон</label>
+                    <input
+                      type="tel"
+                      value={phone}
+                      onChange={(e) => setPhone(formatRuPhone(e.target.value))}
+                      required
+                      placeholder="+7 (___) ___-__-__"
+                      className="lada-input"
+                    />
+                  </div>
 
-                      <div>
-                        <label className="block text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-1.5">
-                          Модель
-                        </label>
-                        <div className="relative">
-                          <select
-                            value={model}
-                            onChange={(e) => setModel(e.target.value)}
-                            required
-                            className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm text-onyx focus:outline-none focus:ring-2 focus:ring-lada focus:border-transparent bg-white appearance-none pr-10 transition-shadow cursor-pointer"
-                          >
-                            <option value="" disabled>Выберите модель</option>
-                            {MODELS.map((m) => (
-                              <option key={m} value={m}>{m}</option>
-                            ))}
-                          </select>
-                          <ChevronDown size={16} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
-                        </div>
-                      </div>
+                  <div>
+                    <label className="lada-label">Модель</label>
+                    <div className="relative">
+                      <select
+                        value={model}
+                        onChange={(e) => setModel(e.target.value)}
+                        required
+                        className="lada-input appearance-none pr-10 cursor-pointer"
+                      >
+                        <option value="" disabled>
+                          Выберите модель
+                        </option>
+                        {MODELS.map((m) => (
+                          <option key={m} value={m}>
+                            {m}
+                          </option>
+                        ))}
+                      </select>
+                      <ChevronDown
+                        size={16}
+                        className="absolute right-3.5 top-1/2 -translate-y-1/2 text-subtle pointer-events-none"
+                      />
+                    </div>
+                  </div>
 
-                      {/* Сетка дат */}
-                      <div>
-                        <label className="block text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-2">
-                          Желаемая дата
-                        </label>
-                        
-                        <div className="grid grid-cols-4 gap-2">
-                          {upcomingDates.map((d, i) => {
-                            const dateStr = formatDate(d);
-                            const isSelected = date === dateStr;
-                            
-                            let dayLabel = DAYS[d.getDay()];
-                            if (i === 0) dayLabel = 'Сегодня';
-                            if (i === 1) dayLabel = 'Завтра';
+                  <div>
+                    <label className="lada-label mb-2">Желаемая дата</label>
+                    <div className="grid grid-cols-4 gap-2">
+                      {upcomingDates.map((d, i) => {
+                        const dateStr = formatDate(d);
+                        const isSelected = date === dateStr;
+                        let dayLabel = DAYS[d.getDay()];
+                        if (i === 0) dayLabel = 'Сегодня';
+                        if (i === 1) dayLabel = 'Завтра';
 
-                            return (
-                              <button
-                                type="button"
-                                key={dateStr}
-                                onClick={() => setDate(dateStr)}
-                                className={`w-full py-2.5 rounded-xl border flex flex-col items-center justify-center transition-all ${
-                                  isSelected 
-                                    ? 'border-lada bg-lada text-white shadow-md' 
-                                    : 'border-gray-200 bg-white text-onyx hover:border-lada/50 hover:bg-gray-50'
-                                }`}
-                              >
-                                <span className={`text-[9px] font-bold uppercase mb-0.5 ${isSelected ? 'text-orange-200' : 'text-gray-400'}`}>
-                                  {dayLabel}
-                                </span>
-                                <span className="text-lg font-black leading-none mb-1">
-                                  {d.getDate()}
-                                </span>
-                                <span className={`text-[9px] leading-none ${isSelected ? 'text-orange-200' : 'text-gray-500'}`}>
-                                  {MONTHS[d.getMonth()]}
-                                </span>
-                              </button>
-                            );
-                          })}
-
-                          {/* Железобетонная кнопка "ДРУГАЯ ДАТА" */}
-                          <div
-                            className={`w-full py-2.5 rounded-xl border flex flex-col items-center justify-center transition-all cursor-pointer relative overflow-hidden ${
-                              isCustomDateSelected
-                                ? 'border-lada bg-lada text-white shadow-md'
-                                : 'border-gray-200 bg-gray-50 text-onyx hover:border-lada/50'
+                        return (
+                          <button
+                            type="button"
+                            key={dateStr}
+                            onClick={() => setDate(dateStr)}
+                            className={`w-full py-2.5 border flex flex-col items-center justify-center transition-colors ${
+                              isSelected
+                                ? 'border-lada bg-lada-tint text-steel'
+                                : 'border-line-strong bg-white text-body hover:border-body'
                             }`}
                           >
-                            {isCustomDateSelected && customDateObj ? (
-                              <>
-                                <span className="text-[9px] font-bold uppercase mb-0.5 text-orange-200">
-                                  Выбрано
-                                </span>
-                                <span className="text-lg font-black leading-none mb-1">
-                                  {customDateObj.getDate()}
-                                </span>
-                                <span className="text-[9px] leading-none text-orange-200">
-                                  {MONTHS[customDateObj.getMonth()]}
-                                </span>
-                              </>
-                            ) : (
-                              <>
-                                <Calendar size={18} className="mb-1 text-gray-400" />
-                                <span className="text-[9px] font-bold text-gray-500 uppercase mt-0.5">Другая</span>
-                              </>
-                            )}
-                            
-                            {/* Настоящий прозрачный календарь, растянутый на 100% */}
-                            <input
-                              type="date"
-                              className="native-date-picker"
-                              min={formatDate(new Date())}
-                              onChange={(e) => setDate(e.target.value)}
-                            />
-                          </div>
+                            <span
+                              className={`text-[10px] uppercase mb-0.5 ${
+                                isSelected ? 'text-lada font-bold' : 'text-subtle'
+                              }`}
+                            >
+                              {dayLabel}
+                            </span>
+                            <span className="text-[16px] font-bold leading-none mb-0.5 tabular-nums text-steel">
+                              {d.getDate()}
+                            </span>
+                            <span className="text-[10px] leading-none text-muted">
+                              {MONTHS[d.getMonth()]}
+                            </span>
+                          </button>
+                        );
+                      })}
 
-                        </div>
+                      <div
+                        className={`w-full py-2.5 border flex flex-col items-center justify-center transition-colors cursor-pointer relative overflow-hidden ${
+                          isCustomDateSelected
+                            ? 'border-lada bg-lada-tint text-steel'
+                            : 'border-line-strong bg-white text-body hover:border-body'
+                        }`}
+                      >
+                        {isCustomDateSelected && customDateObj ? (
+                          <>
+                            <span className="text-[10px] font-bold uppercase mb-0.5 text-lada">
+                              Выбрано
+                            </span>
+                            <span className="text-[16px] font-bold leading-none mb-0.5 tabular-nums text-steel">
+                              {customDateObj.getDate()}
+                            </span>
+                            <span className="text-[10px] leading-none text-muted">
+                              {MONTHS[customDateObj.getMonth()]}
+                            </span>
+                          </>
+                        ) : (
+                          <>
+                            <Calendar size={16} strokeWidth={1.5} className="mb-1 text-subtle" />
+                            <span className="text-[10px] uppercase text-muted">Другая</span>
+                          </>
+                        )}
+                        <input
+                          type="date"
+                          className="native-date-picker"
+                          min={formatDate(new Date())}
+                          onChange={(e) => setDate(e.target.value)}
+                          aria-label="Выбрать другую дату"
+                        />
                       </div>
                     </div>
+                  </div>
 
-                    <label className="flex items-start gap-2.5 cursor-pointer pt-1">
-                      <input
-                        type="checkbox"
-                        checked={consent}
-                        onChange={(e) => setConsent(e.target.checked)}
-                        className="accent-lada w-4 h-4 mt-0.5 flex-shrink-0 cursor-pointer"
-                      />
-<span className="text-xs text-gray-500 leading-relaxed">
-  Я даю согласие на <a href="/docs/privacy-policy.pdf" target="_blank" rel="noopener noreferrer" className="text-lada hover:underline">обработку персональных данных</a>
-</span>
-                    </label>
+                  <label className="flex items-start gap-2.5 cursor-pointer pt-1">
+                    <input
+                      type="checkbox"
+                      checked={consent}
+                      onChange={(e) => setConsent(e.target.checked)}
+                      className="accent-lada w-4 h-4 mt-0.5 flex-shrink-0 cursor-pointer"
+                    />
+                    <span className="text-[12px] text-subtle leading-relaxed">
+                      Я даю согласие на{' '}
+                      <a
+                        href="/docs/privacy-policy.pdf"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-steel underline underline-offset-2 hover:text-lada"
+                      >
+                        обработку персональных данных
+                      </a>
+                    </span>
+                  </label>
 
-                    {error && (
-                      <p className="text-xs text-red-600 bg-red-50 border border-red-100 rounded-xl px-3 py-2">
-                        {error}
-                      </p>
-                    )}
+                  {error && (
+                    <p className="text-[12px] text-lada bg-lada-tint border border-lada px-3 py-2">
+                      {error}
+                    </p>
+                  )}
 
-                    <button
-                      type="submit"
-                      disabled={!consent || loading || !isPhoneComplete(phone) || !date}
-                      className="w-full bg-onyx text-white py-3.5 rounded-full font-bold text-sm hover:bg-black active:scale-95 transition-all disabled:opacity-40 disabled:cursor-not-allowed uppercase tracking-wide shadow-sm flex items-center justify-center gap-2 group/btn"
-                    >
-                      {loading ? 'Отправка...' : (
-                        <>
-                          Записаться на тест-драйв
-                          <ArrowRight size={15} className="group-hover/btn:translate-x-0.5 transition-transform" />
-                        </>
-                      )}
-                    </button>
-                  </form>
-                )}
-              </div>
+                  <button
+                    type="submit"
+                    disabled={!consent || loading || !isPhoneComplete(phone) || !date}
+                    className="lada-btn-primary w-full"
+                  >
+                    {loading ? 'Отправка...' : 'Записаться на тест-драйв'}
+                  </button>
+                </form>
+              )}
             </div>
           </div>
         </div>
